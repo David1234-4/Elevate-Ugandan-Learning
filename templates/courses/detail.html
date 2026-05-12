@@ -1,0 +1,145 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}{{ course.title }}{% endblock %}
+
+{% block dashboard_content %}
+<!-- Course Header -->
+<div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));border-radius:16px;padding:2rem;margin-bottom:1.75rem;color:white">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="tag-pill" style="background:rgba(255,255,255,.15);color:white">{{ course.subject.name }}</span>
+        <span style="background:rgba(255,255,255,.15);color:white;border-radius:6px;padding:.2em .65em;font-size:.75rem;font-weight:600">
+          {{ course.get_level_display }}
+        </span>
+        {% if is_owner %}
+        <span style="background:{% if course.is_published %}rgba(16,185,129,.3){% else %}rgba(245,166,35,.3){% endif %};color:white;border-radius:6px;padding:.2em .65em;font-size:.75rem;font-weight:600">
+          {% if course.is_published %}● Published{% else %}● Draft{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <h1 style="font-family:var(--font-display);font-size:1.9rem;font-weight:800;margin-bottom:.5rem">{{ course.title }}</h1>
+      <p style="color:rgba(255,255,255,.8);font-size:.9rem;max-width:600px">{{ course.description|truncatechars:160 }}</p>
+      <div class="d-flex gap-3 mt-2" style="font-size:.82rem;color:rgba(255,255,255,.7)">
+        <span><i class="bi bi-play-circle me-1"></i>{{ course.total_lessons }} lessons</span>
+        <span><i class="bi bi-people me-1"></i>{{ course.enrolled_count }} students</span>
+        <span><i class="bi bi-person me-1"></i>{{ course.teacher.get_full_name }}</span>
+      </div>
+    </div>
+    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+      {% if is_owner %}
+      <a href="{% url 'courses:edit' course.slug %}" class="btn btn-gold me-2" style="font-size:.875rem">
+        <i class="bi bi-pencil me-1"></i>Edit Course
+      </a>
+      <a href="{% url 'courses:lesson_add' course.slug %}" class="btn" style="background:rgba(255,255,255,.15);color:white;border-radius:10px;font-size:.875rem;border:1px solid rgba(255,255,255,.3)">
+        <i class="bi bi-plus-circle me-1"></i>Add Lesson
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Curriculum -->
+  <div class="col-lg-8">
+    <div class="card-elevate">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-list-ul me-2"></i>Course Curriculum</span>
+        {% if is_owner %}
+        <a href="{% url 'courses:lesson_add' course.slug %}" class="btn btn-sm btn-primary-elevate">
+          <i class="bi bi-plus me-1"></i>Add Module/Lesson
+        </a>
+        {% endif %}
+      </div>
+      <div class="p-3">
+        {% for module in modules %}
+        <div class="mb-3">
+          <div style="background:var(--blue-100);border-radius:10px;padding:.75rem 1rem;font-weight:700;color:var(--blue-900);margin-bottom:.5rem;display:flex;align-items:center;gap:10px">
+            <i class="bi bi-folder2" style="color:var(--blue-700)"></i>
+            Module {{ forloop.counter }}: {{ module.title }}
+            <span class="ms-auto" style="font-size:.75rem;font-weight:500;color:var(--muted)">{{ module.lessons.count }} lessons</span>
+          </div>
+          {% for lesson in module.lessons.all %}
+          <div class="d-flex align-items-center gap-3 p-3 mb-1" style="border-radius:8px;{% if is_owner or is_enrolled or lesson.is_free_preview %}background:white;border:1px solid var(--border){% else %}background:#f8fafc;border:1px solid var(--border);opacity:.7{% endif %}">
+            <div style="width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+              {% if lesson.lesson_type == 'video' or lesson.lesson_type == 'video_live' %}background:var(--blue-100);color:var(--blue-700)
+              {% elif lesson.lesson_type == 'reading' %}background:#fef3c7;color:#a16207
+              {% else %}background:#f0fdf4;color:#16a34a{% endif %}">
+              <i class="bi bi-{% if lesson.lesson_type == 'video' %}play-circle{% elif lesson.lesson_type == 'video_live' %}camera-video{% elif lesson.lesson_type == 'reading' %}file-text{% elif lesson.lesson_type == 'quiz' %}question-circle{% else %}clipboard{% endif %}"></i>
+            </div>
+            <div class="flex-1">
+              <div style="font-weight:600;font-size:.9rem;color:var(--blue-900)">{{ lesson.title }}</div>
+              <div style="font-size:.75rem;color:var(--muted)">
+                {{ lesson.get_lesson_type_display }}
+                {% if lesson.duration_minutes %}&nbsp;·&nbsp;{{ lesson.duration_minutes }} min{% endif %}
+                {% if lesson.scheduled_at %}&nbsp;·&nbsp;{{ lesson.scheduled_at|date:"d M H:i" }}{% endif %}
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              {% if lesson.is_free_preview %}
+              <span style="font-size:.72rem;background:#dcfce7;color:#166534;border-radius:6px;padding:.2em .6em;font-weight:600">Free Preview</span>
+              {% endif %}
+              {% if lesson.lesson_type == 'video_live' and lesson.scheduled_at %}
+              <span style="font-size:.72rem;background:#fee2e2;color:#991b1b;border-radius:6px;padding:.2em .6em;font-weight:600">LIVE</span>
+              {% endif %}
+              {% if is_owner or is_enrolled or lesson.is_free_preview %}
+              <a href="{% url 'courses:lesson_view' lesson.id %}" class="btn btn-sm btn-primary-elevate" style="font-size:.75rem;padding:.3rem .7rem">
+                {% if is_owner %}Manage{% else %}Open{% endif %}
+              </a>
+              {% else %}
+              <i class="bi bi-lock text-muted"></i>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% empty %}
+        <div class="text-center py-4">
+          <i class="bi bi-collection" style="font-size:2.5rem;color:var(--border);display:block;margin-bottom:.75rem"></i>
+          <p class="text-muted mb-0" style="font-size:.9rem">No modules yet.
+            {% if is_owner %}<a href="{% url 'courses:lesson_add' course.slug %}" style="color:var(--blue-700)">Add your first module</a>{% endif %}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <!-- Teacher Info -->
+    <div class="card-elevate mb-3">
+      <div class="card-header-elevate"><i class="bi bi-person me-2"></i>Instructor</div>
+      <div class="p-3 text-center">
+        <div class="avatar-circle" style="width:60px;height:60px;font-size:1.3rem;margin:0 auto .75rem">
+          {{ course.teacher.first_name|slice:":1" }}{{ course.teacher.last_name|slice:":1" }}
+        </div>
+        <div style="font-weight:700;color:var(--blue-900)">{{ course.teacher.get_full_name }}</div>
+        <div style="font-size:.82rem;color:var(--muted)">{{ course.teacher.teacher_profile.specialization }}</div>
+        {% if not is_owner and is_enrolled %}
+        <a href="{% url 'appointments:request' course.teacher.id %}" class="btn btn-outline-elevate w-100 mt-3" style="font-size:.875rem">
+          <i class="bi bi-calendar-plus me-1"></i>Book Session
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if is_owner %}
+    <!-- Teacher Tools -->
+    <div class="card-elevate mb-3">
+      <div class="card-header-elevate"><i class="bi bi-tools me-2"></i>Course Tools</div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'courses:lesson_add' course.slug %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-plus-circle me-1"></i>Add Lesson
+        </a>
+        <a href="{% url 'assessments:create' course.slug %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-clipboard-plus me-1"></i>Create Assessment
+        </a>
+        <a href="{% url 'courses:lesson_plans' course.slug %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-journal-text me-1"></i>Lesson Plans
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

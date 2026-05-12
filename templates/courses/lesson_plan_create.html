@@ -1,0 +1,60 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Create Lesson Plan{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Create Lesson Plan</h1>
+  <p>{{ course.title }}</p>
+</div>
+<div class="row justify-content-center">
+  <div class="col-lg-9" >
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-journal-plus me-2"></i>Lesson Plan Details</div>
+      <div class="p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3" style="padding: 1rem;">
+            <div class="col-md-9">
+              <label class="form-label">Plan Title *</label>
+              {{ form.title }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Duration (mins) *</label>
+              {{ form.duration_minutes }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Learning Objectives *</label>
+              {{ form.objectives }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Introduction / Hook</label>
+              {{ form.introduction }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Main Content</label>
+              {{ form.main_content }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Learning Activities</label>
+              {{ form.activities }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assessment Plan</label>
+              {{ form.assessment_plan }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Resources Needed</label>
+              {{ form.resources_needed }}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary-elevate px-4">
+              <i class="bi bi-check-circle me-2"></i>Save Lesson Plan
+            </button>
+            <a href="{% url 'courses:lesson_plans' course.slug %}" class="btn btn-outline-elevate">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ teacher.get_full_name }}{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));padding:3rem 0 4rem;color:white">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-auto">
+        <div style="width:100px;height:100px;border-radius:50%;border:4px solid rgba(255,255,255,.3);overflow:hidden;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:800;color:white">
+          {% if teacher.avatar %}<img src="{{ teacher.avatar.url }}" style="width:100%;height:100%;object-fit:cover" alt="">{% else %}{{ teacher.first_name|slice:":1" }}{{ teacher.last_name|slice:":1" }}{% endif %}
+        </div>
+      </div>
+      <div class="col">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span style="background:rgba(16,185,129,.3);color:#6ee7b7;border-radius:6px;padding:.2em .65em;font-size:.78rem;font-weight:700">
+            <i class="bi bi-patch-check me-1"></i>Verified Teacher
+          </span>
+        </div>
+        <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:800;margin-bottom:.35rem">{{ teacher.get_full_name }}</h1>
+        <div style="font-size:1rem;opacity:.85;margin-bottom:.5rem">{{ teacher.teacher_profile.specialization }}</div>
+        <div class="d-flex flex-wrap gap-3" style="font-size:.85rem;opacity:.75">
+          <span><i class="bi bi-award me-1"></i>{{ teacher.teacher_profile.get_qualification_display }}</span>
+          {% if teacher.teacher_profile.institution %}<span><i class="bi bi-building me-1"></i>{{ teacher.teacher_profile.institution }}</span>{% endif %}
+          <span><i class="bi bi-clock me-1"></i>{{ teacher.teacher_profile.years_experience }} years experience</span>
+          <span><i class="bi bi-people me-1"></i>{{ teacher.teacher_profile.total_students }} students</span>
+        </div>
+      </div>
+      <div class="col-lg-auto text-lg-end mt-3 mt-lg-0">
+        {% if user.is_authenticated and user.is_student %}
+          {% if already_enrolled %}
+          <span class="badge-elevate badge-verified" style="font-size:.9rem;padding:.6em 1.2em">✓ Enrolled</span>
+          {% elif pending %}
+          <span class="badge-elevate badge-pending" style="font-size:.9rem;padding:.6em 1.2em">Application Pending</span>
+          {% else %}
+          <a href="{% url 'landing:apply' teacher.id %}" class="btn btn-gold btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Apply to Enroll
+          </a>
+          {% endif %}
+        {% elif not user.is_authenticated %}
+        <a href="{% url 'auth:register_student' %}" class="btn btn-gold btn-lg px-4">
+          <i class="bi bi-person-plus me-2"></i>Join & Apply
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Bio -->
+      {% if teacher.bio %}
+      <div class="card-elevate mb-4 p-4">
+        <h5 style="font-weight:700;color:var(--blue-900);margin-bottom:1rem"><i class="bi bi-person me-2"></i>About {{ teacher.first_name }}</h5>
+        <p style="line-height:1.8;color:var(--text)">{{ teacher.bio }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Cover Letter -->
+      {% if teacher.teacher_profile.cover_letter %}
+      <div class="card-elevate mb-4 p-4">
+        <h5 style="font-weight:700;color:var(--blue-900);margin-bottom:1rem"><i class="bi bi-chat-quote me-2"></i>Teaching Approach</h5>
+        <p style="line-height:1.8;color:var(--text)">{{ teacher.teacher_profile.cover_letter }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Courses -->
+      <div class="card-elevate p-0">
+        <div class="card-header-elevate"><i class="bi bi-book me-2"></i>Available Courses ({{ courses.count }})</div>
+        <div class="p-3">
+          {% for course in courses %}
+          <div class="d-flex align-items-center gap-3 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+            <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--blue-600),var(--blue-900));display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;flex-shrink:0">
+              <i class="bi bi-book"></i>
+            </div>
+            <div class="flex-1">
+              <div style="font-weight:700;color:var(--blue-900)">{{ course.title }}</div>
+              <div style="font-size:.8rem;color:var(--muted)">{{ course.subject.name }} · {{ course.get_level_display }} · {{ course.total_lessons }} lessons</div>
+            </div>
+            <span class="tag-pill" style="font-size:.72rem">{{ course.enrolled_count }} enrolled</span>
+          </div>
+          {% empty %}
+          <div class="text-center py-4 text-muted" style="font-size:.875rem">No published courses yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card-elevate mb-3 p-4">
+        <h6 style="font-weight:700;color:var(--blue-900);margin-bottom:1rem">Quick Stats</h6>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">Rating</span>
+          <span style="font-weight:700;color:var(--gold)">★ {{ teacher.teacher_profile.rating }}/5.0</span>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">Students</span>
+          <span style="font-weight:700;color:var(--blue-900)">{{ teacher.teacher_profile.total_students }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">Courses</span>
+          <span style="font-weight:700;color:var(--blue-900)">{{ courses.count }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2">
+          <span style="font-size:.875rem;color:var(--muted)">Experience</span>
+          <span style="font-weight:700;color:var(--blue-900)">{{ teacher.teacher_profile.years_experience }} years</span>
+        </div>
+      </div>
+
+      {% if user.is_authenticated and already_enrolled %}
+      <a href="{% url 'appointments:request' teacher.id %}" class="btn btn-outline-elevate w-100 mb-3" style="font-size:.875rem">
+        <i class="bi bi-calendar-plus me-1"></i>Book Consultation
+      </a>
+      {% endif %}
+
+      <a href="{% url 'landing:teachers' %}" class="btn btn-outline-elevate w-100" style="font-size:.875rem">
+        <i class="bi bi-arrow-left me-1"></i>Browse All Teachers
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

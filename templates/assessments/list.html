@@ -1,0 +1,51 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Assessments{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Assessments</h1>
+  <p>{% if user.is_teacher %}Create and manage assessments for your students.{% else %}Your assignments, quizzes and exams.{% endif %}</p>
+</div>
+
+<div class="row g-3">
+  {% for assessment in assessments %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card-elevate p-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div style="width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;
+          {% if assessment.assessment_type == 'assignment' %}background:var(--blue-100);color:var(--blue-700)
+          {% elif assessment.assessment_type == 'quiz' %}background:#fef9c3;color:#a16207
+          {% elif assessment.assessment_type == 'exam' %}background:#fee2e2;color:#991b1b
+          {% else %}background:#f0fdf4;color:#166534{% endif %}">
+          <i class="bi bi-{% if assessment.assessment_type == 'assignment' %}clipboard{% elif assessment.assessment_type == 'quiz' %}question-circle{% elif assessment.assessment_type == 'exam' %}journal-text{% else %}lightbulb{% endif %}"></i>
+        </div>
+        <div class="flex-1">
+          <span class="badge-elevate {% if assessment.is_published %}badge-verified{% else %}badge-pending{% endif %}" style="font-size:.7rem">
+            {{ assessment.get_assessment_type_display }}
+          </span>
+        </div>
+      </div>
+      <div style="font-weight:700;color:var(--blue-900);margin-bottom:.25rem">{{ assessment.title }}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:.75rem">{{ assessment.course.title }}</div>
+      {% if assessment.due_date %}
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem">
+        <i class="bi bi-clock me-1"></i>Due: {{ assessment.due_date|date:"d M Y, H:i" }}
+      </div>
+      {% endif %}
+      <div class="d-flex justify-content-between align-items-center">
+        <div style="font-size:.8rem;color:var(--muted)"><i class="bi bi-star me-1"></i>{{ assessment.max_score }} marks</div>
+        <a href="{% url 'assessments:detail' assessment.id %}" class="btn btn-sm btn-primary-elevate" style="font-size:.78rem">
+          {% if user.is_teacher %}Manage{% else %}Open{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <i class="bi bi-clipboard-x" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+    <h5 style="color:var(--blue-900)">No Assessments Yet</h5>
+    <p class="text-muted">{% if user.is_teacher %}Create assessments from the course page.{% else %}No assessments assigned yet.{% endif %}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

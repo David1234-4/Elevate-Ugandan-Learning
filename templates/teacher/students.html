@@ -1,0 +1,70 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}My Students{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>My Students</h1>
+  <p>Manage enrollment requests and track your students.</p>
+</div>
+
+<!-- Pending Enrollments -->
+{% with pending=enrollments|dictsort:"status" %}
+<div class="card-elevate mb-4">
+  <div class="card-header-elevate"><i class="bi bi-person-plus me-2"></i>Enrollment Requests</div>
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead><tr><th>Student</th><th>Level</th><th>Applied</th><th>Status</th><th>Message</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for enrollment in enrollments %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle" style="width:36px;height:36px;font-size:.8rem">
+                {{ enrollment.student.first_name|slice:":1" }}{{ enrollment.student.last_name|slice:":1" }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:.875rem">{{ enrollment.student.get_full_name }}</div>
+                <div style="font-size:.75rem;color:var(--muted)">{{ enrollment.student.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.875rem">
+            {% if enrollment.student.student_profile %}
+              {{ enrollment.student.student_profile.get_level_display }}
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:.78rem;color:var(--muted)">{{ enrollment.enrolled_at|date:"d M Y" }}</td>
+          <td><span class="badge-elevate badge-{{ enrollment.status }}">{{ enrollment.get_status_display }}</span></td>
+          <td style="font-size:.82rem;color:var(--muted);max-width:160px">{{ enrollment.application_message|truncatechars:60|default:"—" }}</td>
+          <td>
+            {% if enrollment.status == 'pending' %}
+            <div class="d-flex gap-1">
+              <form method="post" action="{% url 'dashboard:teacher_enrollment_action' enrollment.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn btn-sm" style="background:#dcfce7;color:#166534;border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                  <i class="bi bi-check"></i> Approve
+                </button>
+              </form>
+              <form method="post" action="{% url 'dashboard:teacher_enrollment_action' enrollment.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject">
+                <button type="submit" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                  <i class="bi bi-x"></i> Reject
+                </button>
+              </form>
+            </div>
+            {% elif enrollment.status == 'approved' %}
+            <span style="font-size:.78rem;color:#166534;font-weight:600"><i class="bi bi-check-circle me-1"></i>Enrolled</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No enrollment requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

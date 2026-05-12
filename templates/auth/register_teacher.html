@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block page_title %}Apply as Teacher{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper { min-height: calc(100vh - 70px); background: linear-gradient(135deg, var(--blue-900) 0%, #0d2558 60%, #1a3f8f 100%); padding: 2rem 0; }
+  .auth-card { background: white; border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.25); overflow:hidden; max-width:700px; width:100%; margin:0 auto; }
+  .auth-card-header { background: linear-gradient(135deg, #1a3f8f, var(--gold)); padding: 2rem; text-align:center; }
+  .auth-card-header h2 { color:white; font-family:var(--font-display); font-weight:800; font-size:1.5rem; margin:0; }
+  .auth-card-header p { color:rgba(255,255,255,.8); margin:.4rem 0 0; font-size:.875rem; }
+  .auth-card-body { padding: 2rem; }
+  .section-divider { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin: 1.5rem 0 1rem; }
+  .section-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+  .info-box { background:var(--blue-100); border-radius:10px; padding:1rem 1.25rem; border-left:4px solid var(--blue-700); margin-bottom:1.5rem; font-size:.875rem; color:var(--blue-900); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container py-4">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.15);margin:0 auto .75rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem">👨‍🏫</div>
+        <h2>Apply to Teach on Elevate</h2>
+        <p>Join Uganda's premier teaching platform — pending admin verification</p>
+      </div>
+      <div class="auth-card-body">
+        <div class="info-box">
+          <strong><i class="bi bi-info-circle me-1"></i> Verification Required:</strong> All teacher applications are reviewed by our admin team within 24–48 hours. You'll receive an email notification once approved.
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-elevate alert-danger mb-3">
+          <i class="bi bi-x-circle"></i> Please correct the errors below.
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="section-divider">Personal Information</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger" style="font-size:.8rem">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name *</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email Address *</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger" style="font-size:.8rem">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone Number *</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Password *</label>
+              {{ form.password1 }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password *</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="text-danger" style="font-size:.8rem">{{ form.password2.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="section-divider">Professional Details</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Highest Qualification *</label>
+              {{ form.qualification }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Specialization / Subject *</label>
+              {{ form.specialization }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Current/Former Institution</label>
+              {{ form.institution }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Years of Teaching Experience *</label>
+              {{ form.years_experience }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Cover Letter / About You *</label>
+              {{ form.cover_letter }}
+            </div>
+          </div>
+
+          <div class="section-divider">Supporting Documents</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">National ID (optional)</label>
+              {{ form.national_id_document }}
+              <div style="font-size:.75rem;color:var(--muted);margin-top:.25rem">PDF, JPG, PNG accepted</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Academic Certificate (optional)</label>
+              {{ form.certificate_document }}
+              <div style="font-size:.75rem;color:var(--muted);margin-top:.25rem">PDF, JPG, PNG accepted</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="d-flex align-items-start gap-2 p-3" style="background:var(--blue-100);border-radius:10px">
+              {{ form.agree_terms }}
+              <label class="form-check-label" style="font-size:.875rem;cursor:pointer">
+                I agree to Elevate's <a href="#" style="color:var(--blue-700)">Terms of Service</a>, <a href="#" style="color:var(--blue-700)">Privacy Policy</a>, and understand that a monthly subscription of <strong>UGX 50,000</strong> applies after approval.
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary-elevate w-100 mt-4 py-2" style="font-size:1rem">
+            <i class="bi bi-send me-2"></i>Submit Teacher Application
+          </button>
+        </form>
+        <p class="text-center mt-3 mb-0" style="font-size:.875rem;color:var(--muted)">
+          Already have an account? <a href="{% url 'auth:login' %}" style="color:var(--blue-700);font-weight:600">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

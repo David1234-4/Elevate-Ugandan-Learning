@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block page_title %}Account Locked{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div style="min-height:calc(100vh - 70px);display:flex;align-items:center;background:linear-gradient(135deg,var(--blue-900),#1a3f8f);padding:2rem 0">
+  <div class="container">
+    <div style="background:white;border-radius:20px;max-width:480px;margin:0 auto;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.3)">
+      <div style="background:linear-gradient(135deg,#991b1b,#dc2626);padding:2.5rem 2rem;text-align:center">
+        <div style="font-size:3rem;margin-bottom:.75rem">🔒</div>
+        <h2 style="color:white;font-family:var(--font-display);font-weight:800;font-size:1.6rem;margin:0">Account Temporarily Locked</h2>
+        <p style="color:rgba(255,255,255,.8);margin:.5rem 0 0;font-size:.9rem">Too many failed login attempts</p>
+      </div>
+      <div style="padding:2rem;text-align:center">
+        <p style="color:var(--text);line-height:1.7;margin-bottom:1.5rem">Your account has been temporarily locked due to <strong>5 failed login attempts</strong>. This is a security measure to protect your account.</p>
+        <div style="background:#fef2f2;border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:.875rem;color:#991b1b;border:1px solid #fecaca">
+          <i class="bi bi-clock me-2"></i><strong>Please wait 1 hour</strong> before trying again, or use the password reset option below.
+        </div>
+        <a href="{% url 'auth:password_reset_request' %}" class="btn btn-primary-elevate w-100 py-2 mb-3">
+          <i class="bi bi-envelope me-2"></i>Reset My Password
+        </a>
+        <a href="{% url 'landing:contact' %}" style="font-size:.875rem;color:var(--blue-700)">Contact Support</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

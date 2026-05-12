@@ -1,0 +1,196 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Admin Dashboard</h1>
+  <p>Welcome back, {{ user.first_name }}. Here's what's happening on Elevate today.</p>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card blue">
+      <div class="stat-icon" style="background:var(--blue-100)"><i class="bi bi-person-badge" style="color:var(--blue-700)"></i></div>
+      <div class="stat-value">{{ stats.total_teachers }}</div>
+      <div class="stat-label">Total Teachers</div>
+      {% if stats.pending_teachers > 0 %}
+      <div class="mt-2"><span class="badge-elevate badge-pending">{{ stats.pending_teachers }} pending</span></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card green">
+      <div class="stat-icon" style="background:#dcfce7"><i class="bi bi-people" style="color:#16a34a"></i></div>
+      <div class="stat-value">{{ stats.total_students }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card gold">
+      <div class="stat-icon" style="background:#fef9c3"><i class="bi bi-cash-stack" style="color:#a16207"></i></div>
+      <div class="stat-value" style="font-size:1.4rem">{{ stats.monthly_revenue|floatformat:0 }}</div>
+      <div class="stat-label">Monthly Revenue (UGX)</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card blue">
+      <div class="stat-icon" style="background:var(--blue-100)"><i class="bi bi-book" style="color:var(--blue-700)"></i></div>
+      <div class="stat-value">{{ stats.total_courses }}</div>
+      <div class="stat-label">Published Courses</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Pending Teacher Verifications -->
+  <div class="col-lg-7">
+    <div class="card-elevate">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-person-check me-2"></i>Pending Teacher Verifications</span>
+        <a href="{% url 'dashboard:admin_teachers' %}?status=pending" class="btn btn-sm btn-primary-elevate">View All</a>
+      </div>
+      <div class="p-0">
+        {% if pending_teachers %}
+        <div class="table-responsive">
+          <table class="table-elevate">
+            <thead>
+              <tr>
+                <th>Teacher</th>
+                <th>Specialization</th>
+                <th>Qualification</th>
+                <th>Applied</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tp in pending_teachers %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle" style="width:34px;height:34px;font-size:.8rem">
+                      {{ tp.user.first_name|slice:":1" }}{{ tp.user.last_name|slice:":1" }}
+                    </div>
+                    <div>
+                      <div style="font-weight:600;font-size:.875rem">{{ tp.user.get_full_name }}</div>
+                      <div style="font-size:.78rem;color:var(--muted)">{{ tp.user.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-size:.875rem">{{ tp.specialization }}</td>
+                <td style="font-size:.875rem">{{ tp.get_qualification_display }}</td>
+                <td style="font-size:.78rem;color:var(--muted)">{{ tp.created_at|date:"d M Y" }}</td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <form method="post" action="{% url 'dashboard:admin_verify_teacher' tp.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="verify">
+                      <button type="submit" class="btn btn-sm" style="background:#dcfce7;color:#166534;border:none;border-radius:6px;padding:.3rem .7rem;font-size:.78rem;font-weight:600">
+                        <i class="bi bi-check"></i> Verify
+                      </button>
+                    </form>
+                    <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;border-radius:6px;padding:.3rem .7rem;font-size:.78rem;font-weight:600"
+                      onclick="document.getElementById('reject-{{ tp.id }}').style.display='block'">
+                      <i class="bi bi-x"></i> Reject
+                    </button>
+                  </div>
+                  <div id="reject-{{ tp.id }}" style="display:none;margin-top:.5rem">
+                    <form method="post" action="{% url 'dashboard:admin_verify_teacher' tp.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="reject">
+                      <input type="text" name="rejection_reason" class="form-control mb-1" placeholder="Reason for rejection" style="font-size:.8rem;padding:.4rem .7rem">
+                      <button type="submit" class="btn btn-sm w-100" style="background:#991b1b;color:white;border:none;border-radius:6px;font-size:.78rem">Confirm Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+          <i class="bi bi-check-circle" style="font-size:2rem;color:#16a34a;display:block;margin-bottom:.5rem"></i>
+          No pending verifications — great!
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats + Recent Activity -->
+  <div class="col-lg-5">
+    <!-- Revenue Card -->
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate"><i class="bi bi-graph-up me-2"></i>Revenue Overview</div>
+      <div class="p-3">
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">Total Revenue</span>
+          <strong style="color:var(--blue-900)">UGX {{ stats.total_revenue|floatformat:0 }}</strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">This Month</span>
+          <strong style="color:#16a34a">UGX {{ stats.monthly_revenue|floatformat:0 }}</strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span style="font-size:.875rem;color:var(--muted)">Active Subscriptions</span>
+          <strong style="color:var(--blue-700)">{{ stats.active_subscriptions }}</strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2">
+          <span style="font-size:.875rem;color:var(--muted)">Unread Messages</span>
+          <strong style="color:#d97706">{{ stats.new_contacts }}</strong>
+        </div>
+        <a href="{% url 'dashboard:admin_billing' %}" class="btn btn-outline-elevate w-100 mt-3" style="font-size:.875rem">
+          <i class="bi bi-bar-chart me-1"></i>Full Billing Report
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Students -->
+    <div class="card-elevate">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people me-2"></i>Recent Students</span>
+        <a href="{% url 'dashboard:admin_students' %}" class="btn btn-sm btn-primary-elevate">View All</a>
+      </div>
+      <div class="p-3">
+        {% for student in recent_students %}
+        <div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="avatar-circle" style="width:36px;height:36px;font-size:.8rem">
+            {{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}
+          </div>
+          <div class="flex-1">
+            <div style="font-weight:600;font-size:.875rem">{{ student.get_full_name }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">Joined {{ student.date_joined|date:"d M Y" }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-2" style="font-size:.875rem">No students yet</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcements -->
+{% if announcements %}
+<div class="card-elevate mt-4">
+  <div class="card-header-elevate d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-megaphone me-2"></i>Recent Announcements</span>
+    <a href="{% url 'dashboard:admin_announcements' %}" class="btn btn-sm btn-primary-elevate">Manage</a>
+  </div>
+  <div class="p-3">
+    {% for ann in announcements %}
+    <div class="d-flex gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--blue-700);margin-top:6px;flex-shrink:0"></div>
+      <div>
+        <div style="font-weight:600;font-size:.9rem">{{ ann.title }}
+          <span class="badge-elevate badge-active ms-2" style="font-size:.7rem">{{ ann.get_target_display }}</span>
+        </div>
+        <div style="font-size:.82rem;color:var(--muted)">{{ ann.content|truncatechars:100 }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Manage Availability{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>My Availability</h1>
+  <p>Set the days and times students can book appointments with you.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-plus-circle me-2"></i>Add Availability Slot</div>
+      <div class="p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add">
+          <div class="mb-3">
+            <label class="form-label">Day of Week *</label>
+            <select name="day_of_week" class="form-select">
+              {% for value, label in days %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label class="form-label">Start Time *</label>
+              <input type="time" name="start_time" class="form-control" value="08:00">
+            </div>
+            <div class="col-6">
+              <label class="form-label">End Time *</label>
+              <input type="time" name="end_time" class="form-control" value="17:00">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100">
+            <i class="bi bi-plus-circle me-2"></i>Add Slot
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-clock me-2"></i>Current Availability</div>
+      <div class="p-3">
+        {% for slot in availability %}
+        <div class="d-flex align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="width:36px;height:36px;border-radius:9px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-700);font-size:.8rem;font-weight:700;flex-shrink:0">
+            {{ slot.get_day_of_week_display|slice:":3"|upper }}
+          </div>
+          <div class="flex-1">
+            <div style="font-weight:600;font-size:.9rem;color:var(--blue-900)">{{ slot.get_day_of_week_display }}</div>
+            <div style="font-size:.8rem;color:var(--muted)">{{ slot.start_time }} – {{ slot.end_time }}</div>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="slot_id" value="{{ slot.id }}">
+            <button type="submit" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;border-radius:7px;padding:.3rem .65rem;font-size:.78rem" onclick="return confirm('Remove this slot?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="text-center py-4">
+          <i class="bi bi-calendar-x" style="font-size:2rem;color:var(--border);display:block;margin-bottom:.5rem"></i>
+          <p class="text-muted" style="font-size:.875rem">No availability set. Add slots so students can book sessions.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

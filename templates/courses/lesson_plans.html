@@ -1,0 +1,35 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Lesson Plans{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>Lesson Plans</h1>
+    <p>{{ course.title }}</p>
+  </div>
+  <a href="{% url 'courses:lesson_plan_create' course.slug %}" class="btn btn-primary-elevate">
+    <i class="bi bi-plus-circle me-2"></i>New Plan
+  </a>
+</div>
+<div class="row g-3">
+  {% for plan in plans %}
+  <div class="col-md-6">
+    <div class="card-elevate p-3">
+      <div style="font-weight:700;color:var(--blue-900);margin-bottom:.35rem">{{ plan.title }}</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem">{{ plan.duration_minutes }} minutes · {{ plan.created_at|date:"d M Y" }}</div>
+      <div style="font-size:.82rem;color:var(--text);margin-bottom:.75rem">{{ plan.objectives|truncatechars:100 }}</div>
+      <div class="d-flex gap-2 flex-wrap">
+        {% if plan.activities %}<span class="tag-pill" style="font-size:.7rem">Activities</span>{% endif %}
+        {% if plan.assessment_plan %}<span class="tag-pill" style="font-size:.7rem">Assessment</span>{% endif %}
+        {% if plan.resources_needed %}<span class="tag-pill" style="font-size:.7rem">Resources</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <i class="bi bi-journal-text" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+    <p class="text-muted mb-3">No lesson plans yet for this course.</p>
+    <a href="{% url 'courses:lesson_plan_create' course.slug %}" class="btn btn-primary-elevate">Create First Plan</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

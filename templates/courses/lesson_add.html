@@ -1,0 +1,138 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Add Lesson{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Add Content</h1>
+  <p>{{ course.title }} — Add modules and lessons to build your curriculum.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Add Module -->
+  <div class="col-lg-5">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-folder-plus me-2"></i>Add New Module</div>
+      <div class="p-4" style="padding: 1rem;">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_module">
+          <div class="mb-3">
+            <label class="form-label">Module Title *</label>
+            {{ module_form.title }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ module_form.description }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Display Order</label>
+            {{ module_form.order }}
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100">
+            <i class="bi bi-plus-circle me-2"></i>Create Module
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Select Module -->
+    {% if course.modules.exists %}
+    <div class="card-elevate mt-3">
+      <div class="card-header-elevate"><i class="bi bi-folder2 me-2"></i>Select Module to Add Lesson</div>
+      <div class="p-3" style="padding: 1rem;">
+        {% for mod in course.modules.all %}
+        <a href="?module={{ mod.id }}" class="d-flex align-items-center gap-2 py-2 px-2 mb-1 {% if not forloop.last %}border-bottom{% endif %}"
+          style="text-decoration:none;border-radius:8px;{% if module and module.id == mod.id %}background:var(--blue-100){% endif %}">
+          <i class="bi bi-folder2" style="color:var(--blue-700)"></i>
+          <span style="font-size:.9rem;font-weight:500;color:var(--blue-900)">{{ mod.title }}</span>
+          <span class="ms-auto" style="font-size:.75rem;color:var(--muted)">{{ mod.lessons.count }} lessons</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Add Lesson -->
+  <div class="col-lg-7">
+    {% if module %}
+    <div class="card-elevate">
+      <div class="card-header-elevate">
+        <i class="bi bi-plus-circle me-2"></i>Add Lesson to: <strong>{{ module.title }}</strong>
+      </div>
+      <div class="p-4">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_lesson">
+          <div class="row g-3" style="padding: 1rem;">
+            <div class="col-12">
+              <label class="form-label">Lesson Title *</label>
+              {{ lesson_form.title }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Lesson Type *</label>
+              {{ lesson_form.lesson_type }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              {{ lesson_form.status }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              {{ lesson_form.description }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Video URL (YouTube / Vimeo)</label>
+              {{ lesson_form.video_url }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Or Upload Video File</label>
+              {{ lesson_form.video_file }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Reading Content (for reading-type lessons)</label>
+              {{ lesson_form.content }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Duration (mins)</label>
+              {{ lesson_form.duration_minutes }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Display Order</label>
+              {{ lesson_form.order }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Scheduled Date/Time (for live lessons)</label>
+              {{ lesson_form.scheduled_at }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Meeting Link (Zoom / Google Meet)</label>
+              {{ lesson_form.meeting_link }}
+            </div>
+            <div class="col-12">
+              <div class="d-flex align-items-center gap-2 p-3" style="background:var(--blue-100);border-radius:10px">
+                {{ lesson_form.is_free_preview }}
+                <label class="form-check-label" style="cursor:pointer;font-size:.875rem;font-weight:500">
+                  Free Preview — visible without enrollment
+                </label>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100 mt-4">
+            <i class="bi bi-plus-circle me-2"></i>Add Lesson
+          </button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="card-elevate p-5 text-center">
+      <i class="bi bi-folder2-open" style="font-size:3.5rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+      <h5 style="color:var(--blue-900);font-weight:700">Select a Module</h5>
+      <p class="text-muted" style="font-size:.9rem">
+        Create a module on the left, then click on it to start adding lessons.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

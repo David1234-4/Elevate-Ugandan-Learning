@@ -1,0 +1,95 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Subscribe to {{ subject.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Subscribe to {{ subject.name }}</h1>
+  <p>Pay via MTN Mobile Money or Airtel Money to access all content for this subject.</p>
+</div>
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card-elevate mb-4">
+      <div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));border-radius:12px 12px 0 0;padding:1.5rem 2rem;color:white;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">
+          <i class="bi bi-{{ subject.icon|default:'book' }}"></i>
+        </div>
+        <div style="font-size:1.4rem;font-weight:800;font-family:var(--font-display)">{{ subject.name }}</div>
+        <div style="font-size:2rem;font-weight:800;margin-top:.5rem">
+          {{ subject.monthly_fee|floatformat:0 }}
+          <span style="font-size:1rem;opacity:.7">UGX / month</span>
+        </div>
+      </div>
+      <div class="p-4">
+        <ul style="list-style:none;padding:0;margin-bottom:1.5rem">
+          <li style="display:flex;align-items:center;gap:8px;padding:.4rem 0;font-size:.875rem;border-bottom:1px solid var(--border)">
+            <i class="bi bi-check-circle-fill" style="color:#16a34a"></i> Full course access for 30 days
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;padding:.4rem 0;font-size:.875rem;border-bottom:1px solid var(--border)">
+            <i class="bi bi-check-circle-fill" style="color:#16a34a"></i> Attend live lessons
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;padding:.4rem 0;font-size:.875rem;border-bottom:1px solid var(--border)">
+            <i class="bi bi-check-circle-fill" style="color:#16a34a"></i> Download resources
+          </li>
+          <li style="display:flex;align-items:center;gap:8px;padding:.4rem 0;font-size:.875rem">
+            <i class="bi bi-check-circle-fill" style="color:#16a34a"></i> Chat with classmates
+          </li>
+        </ul>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Payment Method *</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <label style="display:block;cursor:pointer">
+                  <input type="radio" name="payment_method" value="mtn_momo" checked style="display:none" class="pm-radio">
+                  <div class="pm-card" style="border:2px solid var(--blue-700);border-radius:10px;padding:.85rem;text-align:center;background:var(--blue-100)">
+                    <div style="font-size:1.3rem;margin-bottom:.25rem">📱</div>
+                    <div style="font-weight:700;font-size:.875rem;color:var(--blue-900)">MTN MoMo</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-6">
+                <label style="display:block;cursor:pointer">
+                  <input type="radio" name="payment_method" value="airtel_money" style="display:none" class="pm-radio">
+                  <div class="pm-card" style="border:2px solid var(--border);border-radius:10px;padding:.85rem;text-align:center">
+                    <div style="font-size:1.3rem;margin-bottom:.25rem">📲</div>
+                    <div style="font-weight:700;font-size:.875rem;color:var(--blue-900)">Airtel Money</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Mobile Money Number *</label>
+            <input type="tel" name="phone" class="form-control" placeholder="07XX XXX XXX"
+              value="{{ user.phone }}" required>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">
+              You will receive a payment prompt on this number.
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100 py-2">
+            <i class="bi bi-phone me-2"></i>Pay & Subscribe — {{ subject.monthly_fee|floatformat:0 }} UGX
+          </button>
+        </form>
+      </div>
+    </div>
+    <a href="{% url 'courses:subjects' %}" class="btn btn-outline-elevate w-100">
+      <i class="bi bi-arrow-left me-1"></i>Back to Subjects
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.pm-radio').forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll('.pm-card').forEach(c => {
+        c.style.border = '2px solid var(--border)';
+        c.style.background = 'white';
+      });
+      r.nextElementSibling.style.border = '2px solid var(--blue-700)';
+      r.nextElementSibling.style.background = 'var(--blue-100)';
+    });
+  });
+</script>
+{% endblock %}

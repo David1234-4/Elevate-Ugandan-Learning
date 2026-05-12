@@ -1,0 +1,59 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Courses{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>{% if user.is_teacher %}My Courses{% else %}My Learning{% endif %}</h1>
+    <p>{% if user.is_teacher %}Manage your courses and content.{% else %}Access your enrolled courses and lessons.{% endif %}</p>
+  </div>
+  {% if user.is_teacher %}
+  <a href="{% url 'courses:create' %}" class="btn btn-primary-elevate"><i class="bi bi-plus-circle me-2"></i>New Course</a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  {% for course in courses %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card-elevate" style="overflow:hidden">
+      {% if course.thumbnail %}
+      <img src="{{ course.thumbnail.url }}" style="width:100%;height:160px;object-fit:cover" alt="">
+      {% else %}
+      <div style="height:160px;background:linear-gradient(135deg,var(--blue-700),var(--blue-900));display:flex;align-items:center;justify-content:center">
+        <i class="bi bi-book" style="font-size:3rem;color:rgba(255,255,255,.4)"></i>
+      </div>
+      {% endif %}
+      <div class="p-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="tag-pill" style="font-size:.72rem">{{ course.subject.name }}</span>
+          <span class="badge-elevate {% if course.is_published %}badge-verified{% else %}badge-pending{% endif %}" style="font-size:.7rem">
+            {% if course.is_published %}Published{% else %}Draft{% endif %}
+          </span>
+        </div>
+        <h6 style="font-weight:700;color:var(--blue-900);margin-bottom:.35rem">{{ course.title }}</h6>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">{{ course.description|truncatechars:80 }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <div style="font-size:.78rem;color:var(--muted)">
+            <i class="bi bi-play-circle me-1"></i>{{ course.total_lessons }} lessons
+            {% if user.is_teacher %}&nbsp;·&nbsp;<i class="bi bi-people me-1"></i>{{ course.enrolled_count }}{% endif %}
+          </div>
+          <a href="{% url 'courses:detail' course.slug %}" class="btn btn-sm btn-primary-elevate" style="font-size:.78rem">
+            {% if user.is_teacher %}Manage{% else %}Open{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <i class="bi bi-book-half" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+    {% if user.is_teacher %}
+    <p class="text-muted mb-3">You haven't created any courses yet.</p>
+    <a href="{% url 'courses:create' %}" class="btn btn-primary-elevate">Create Your First Course</a>
+    {% else %}
+    <p class="text-muted mb-3">You're not enrolled in any courses yet.</p>
+    <a href="{% url 'landing:teachers' %}" class="btn btn-primary-elevate">Find a Teacher</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block page_title %}Contact Us{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));padding:3.5rem 0;text-align:center;color:white">
+  <h1 style="font-family:var(--font-display);font-size:2.2rem;font-weight:800;margin-bottom:.5rem">Get in Touch</h1>
+  <p style="color:rgba(255,255,255,.8)">We'd love to hear from you. Send us a message and we'll respond within 24 hours.</p>
+</div>
+<div class="container py-5">
+  <div class="row g-5 justify-content-center">
+    <div class="col-lg-7">
+      <div class="card-elevate">
+        <div class="card-header-elevate"><i class="bi bi-envelope me-2"></i>Send a Message</div>
+        <div class="p-4">
+          {% if messages %}{% for message in messages %}<div class="alert alert-elevate alert-{{ message.tags }} mb-3"><i class="bi bi-check-circle me-1"></i>{{ message }}</div>{% endfor %}{% endif %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                {{ form.name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address *</label>
+                {{ form.email }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Subject *</label>
+                {{ form.subject }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Message *</label>
+                {{ form.message }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary-elevate w-100 mt-4 py-2">
+              <i class="bi bi-send me-2"></i>Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-elevate p-4 mb-3">
+        <h6 style="font-weight:700;color:var(--blue-900);margin-bottom:1rem">Contact Information</h6>
+        <div class="d-flex gap-3 mb-3"><i class="bi bi-envelope-fill" style="color:var(--blue-700);margin-top:2px"></i><div><div style="font-weight:600;font-size:.875rem">Email</div><div style="font-size:.82rem;color:var(--muted)">info@elevate.co.ug</div></div></div>
+        <div class="d-flex gap-3 mb-3"><i class="bi bi-telephone-fill" style="color:var(--blue-700);margin-top:2px"></i><div><div style="font-weight:600;font-size:.875rem">Phone</div><div style="font-size:.82rem;color:var(--muted)">+256 700 000 000</div></div></div>
+        <div class="d-flex gap-3"><i class="bi bi-geo-alt-fill" style="color:var(--blue-700);margin-top:2px"></i><div><div style="font-weight:600;font-size:.875rem">Location</div><div style="font-size:.82rem;color:var(--muted)">Kampala, Uganda</div></div></div>
+      </div>
+      <div class="card-elevate p-4">
+        <h6 style="font-weight:700;color:var(--blue-900);margin-bottom:.75rem">Response Times</h6>
+        <div style="font-size:.875rem;color:var(--muted);line-height:2">
+          <div><strong style="color:var(--blue-900)">General Inquiries:</strong> Within 24 hours</div>
+          <div><strong style="color:var(--blue-900)">Technical Issues:</strong> Within 4 hours</div>
+          <div><strong style="color:var(--blue-900)">Teacher Verification:</strong> 24–48 hours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

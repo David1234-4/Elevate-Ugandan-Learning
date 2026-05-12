@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Contact Messages{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Contact Messages</h1>
+  <p>Support requests and inquiries from users.</p>
+</div>
+
+<div class="card-elevate">
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for msg in contacts %}
+        <tr>
+          <td>
+            <div style="font-weight:600;font-size:.875rem">{{ msg.name }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">{{ msg.email }}</div>
+          </td>
+          <td style="font-size:.875rem;font-weight:500">{{ msg.subject }}</td>
+          <td style="font-size:.82rem;color:var(--muted);max-width:240px">{{ msg.message|truncatechars:80 }}</td>
+          <td><span class="badge-elevate {% if msg.status == 'new' %}badge-pending{% elif msg.status == 'replied' %}badge-verified{% else %}badge-active{% endif %}">{{ msg.get_status_display }}</span></td>
+          <td style="font-size:.78rem;color:var(--muted)">{{ msg.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No messages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

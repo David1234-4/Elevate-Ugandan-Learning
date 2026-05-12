@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Elevate — Uganda's Premier Learning Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--blue-900) 0%, #0d2558 50%, #1a3f8f 100%);
+    padding: 6rem 0 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.9); border-radius: 20px;
+    padding: .45rem 1rem; font-size: .85rem; font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  .hero-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 800; color: white; line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 .highlight {
+    color: var(--gold);
+    position: relative; display: inline-block;
+  }
+  .hero p {
+    color: rgba(255,255,255,.8); font-size: 1.1rem;
+    line-height: 1.7; margin-bottom: 2rem; max-width: 520px;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-stat-cards {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 3rem;
+  }
+  .hero-stat-card {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px; padding: 1rem 1.4rem; backdrop-filter: blur(8px);
+    color: white; min-width: 120px;
+  }
+  .hero-stat-card .value { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .hero-stat-card .label { font-size: .78rem; color: rgba(255,255,255,.65); margin-top: .25rem; font-weight: 500; }
+  .hero-image-panel {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 20px; padding: 2rem;
+    backdrop-filter: blur(10px);
+  }
+  .lesson-card-preview {
+    background: rgba(255,255,255,.12); border-radius: 12px;
+    padding: 1rem 1.2rem; display: flex; align-items: center; gap: 12px;
+    margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,.15);
+  }
+  .lesson-icon-preview {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--blue-700); display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 1rem; flex-shrink: 0;
+  }
+
+  /* ── Announcements ── */
+  .announcement-strip {
+    background: var(--gold); padding: .6rem 0;
+  }
+  .announcement-strip .text { font-size: .875rem; font-weight: 600; color: var(--dark); }
+
+  /* ── Features ── */
+  .features-section { padding: 5rem 0; }
+  .feature-card {
+    background: white; border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem; height: 100%; transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue-700), var(--blue-400));
+    transform: scaleX(0); transform-origin: left; transition: transform .3s;
+  }
+  .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: var(--blue-100); display: flex; align-items: center;
+    justify-content: center; color: var(--blue-700); font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .feature-card h5 { font-weight: 700; color: var(--blue-900); margin-bottom: .5rem; }
+  .feature-card p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+  /* ── Teachers ── */
+  .teachers-section { background: #f1f5fd; padding: 5rem 0; }
+  .teacher-card {
+    background: white; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border); transition: all .3s;
+  }
+  .teacher-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+  .teacher-card-banner {
+    height: 72px;
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+  }
+  .teacher-avatar-wrap {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 3px solid white; overflow: hidden;
+    margin: -36px auto 0; background: var(--blue-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700; color: var(--blue-700);
+  }
+  .teacher-card-body { padding: 1rem 1.25rem 1.25rem; text-align: center; }
+  .teacher-card-name { font-weight: 700; font-size: 1rem; color: var(--blue-900); }
+  .teacher-card-spec { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+  .teacher-rating { display: flex; align-items: center; justify-content: center; gap: 4px; margin: .5rem 0; }
+  .teacher-stats { display: flex; justify-content: center; gap: 1.5rem; font-size: .8rem; color: var(--muted); margin: .5rem 0 1rem; }
+
+  /* ── How it works ── */
+  .how-section { padding: 5rem 0; }
+  .step-card {
+    text-align: center; position: relative;
+  }
+  .step-number {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--blue-700); color: white;
+    font-weight: 800; font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+  .step-connector {
+    position: absolute; top: 28px; left: calc(50% + 28px);
+    width: calc(100% - 56px); height: 2px;
+    background: var(--blue-100); z-index: 0;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+    padding: 5rem 0; text-align: center; color: white;
+  }
+  .cta-section h2 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Announcements Strip -->
+{% if announcements %}
+<div class="announcement-strip">
+  <div class="container" style="padding:1cm;">
+    {% for ann in announcements %}
+    <div class="text d-flex align-items-center gap-2">
+      <i class="bi bi-megaphone-fill"></i>
+      {{ ann.title }}: {{ ann.content|truncatechars:100 }}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Uganda's #1 Online Learning Platform
+        </div>
+        <h1>
+          Learn From Uganda's<br>
+          <span class="highlight">Best Teachers</span>
+        </h1>
+        <p>Connect with verified, expert teachers. Attend live video lessons, complete assignments, and track your progress — all in one professional platform.</p>
+        <div class="hero-actions">
+          <a href="{% url 'auth:register_student' %}" class="btn btn-gold btn-lg px-4">
+            <i class="bi bi-play-circle me-2"></i>Start Learning Free
+          </a>
+          <a href="{% url 'auth:register_teacher' %}" class="btn btn-lg" style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.3);border-radius:10px">
+            <i class="bi bi-person-badge me-2"></i>Teach on Elevate
+          </a>
+        </div>
+        <div class="hero-stat-cards">
+          <div class="hero-stat-card">
+            <div class="value">{{ total_teachers }}+</div>
+            <div class="label">Expert Teachers</div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="value">{{ total_students }}+</div>
+            <div class="label">Active Students</div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="value">{{ total_subjects }}+</div>
+            <div class="label">Subjects</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="hero-image-panel">
+          <div style="color:rgba(255,255,255,.6);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem">LIVE SESSIONS TODAY</div>
+          <div class="lesson-card-preview">
+            <div class="lesson-icon-preview"><i class="bi bi-play-fill"></i></div>
+            <div>
+              <div style="color:white;font-weight:600;font-size:.9rem">Mathematics — Calculus</div>
+              <div style="color:rgba(255,255,255,.6);font-size:.78rem">2:00 PM · 45 students attending</div>
+            </div>
+            <span class="ms-auto badge" style="background:#10b981;color:white;border-radius:6px;font-size:.7rem">LIVE</span>
+          </div>
+          <div class="lesson-card-preview">
+            <div class="lesson-icon-preview" style="background:var(--gold)"><i class="bi bi-book-fill" style="color:var(--dark)"></i></div>
+            <div>
+              <div style="color:white;font-weight:600;font-size:.9rem">Biology — Cell Division</div>
+              <div style="color:rgba(255,255,255,.6);font-size:.78rem">3:30 PM · Tomorrow</div>
+            </div>
+            <span class="ms-auto badge" style="background:rgba(255,255,255,.15);color:white;border-radius:6px;font-size:.7rem">UPCOMING</span>
+          </div>
+          <div class="lesson-card-preview">
+            <div class="lesson-icon-preview" style="background:#8b5cf6"><i class="bi bi-code-slash"></i></div>
+            <div>
+              <div style="color:white;font-weight:600;font-size:.9rem">Computer Science — Python</div>
+              <div style="color:rgba(255,255,255,.6);font-size:.78rem">Recorded · Watch anytime</div>
+            </div>
+          </div>
+          <div class="mt-3 p-3" style="background:rgba(255,255,255,.08);border-radius:10px;border:1px solid rgba(255,255,255,.12)">
+            <div style="color:rgba(255,255,255,.6);font-size:.75rem">OVERALL PROGRESS</div>
+            <div class="d-flex justify-content-between mt-1 mb-1">
+              <span style="color:white;font-size:.85rem;font-weight:600">Course Completion</span>
+              <span style="color:var(--gold);font-weight:700">78%</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,.15);border-radius:3px">
+              <div style="width:78%;height:100%;background:var(--gold);border-radius:3px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="tag-pill mb-3">Why Choose Elevate</div>
+      <h2 class="section-heading" style="font-size:2.2rem">Everything You Need to Excel</h2>
+      <p class="text-muted mt-2" style="max-width:500px;margin:0 auto">A complete ecosystem for learning and teaching — built for Uganda's students and educators.</p>
+    </div>
+    <div class="row g-4">
+      {% for feature in features %}
+      {% empty %}
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-camera-video"></i></div>
+          <h5>Live Video Lessons</h5>
+          <p>Attend real-time video sessions with your teacher. Ask questions, get immediate feedback, and learn in an interactive environment.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+          <h5>Verified Teachers</h5>
+          <p>Every teacher on Elevate is manually verified by our admin team. We check qualifications, credentials, and teaching ability.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-clipboard2-check"></i></div>
+          <h5>Structured Assessments</h5>
+          <p>Submit assignments, complete quizzes, and receive graded feedback. Track your performance with detailed analytics.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-calendar3"></i></div>
+          <h5>Appointment Booking</h5>
+          <p>Book one-on-one consultation sessions with your teacher at a convenient time. Get personalized academic support.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-phone"></i></div>
+          <h5>Mobile Money Payments</h5>
+          <p>Pay seamlessly via MTN Mobile Money or Airtel Money. Secure, instant, and convenient — designed for Uganda.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-chat-square-dots"></i></div>
+          <h5>Class Chat Rooms</h5>
+          <p>Collaborate with classmates in real-time chat rooms. Study together, share notes, and support each other.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Teachers -->
+<section class="teachers-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+      <div>
+        <div class="tag-pill mb-2">Expert Educators</div>
+        <h2 class="section-heading" style="font-size:2rem">Meet Our Teachers</h2>
+      </div>
+      <a href="{% url 'landing:teachers' %}" class="btn btn-outline-elevate btn-outline-primary">View All Teachers <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for teacher in featured_teachers %}
+      <div class="col-md-6 col-lg-4">
+        <div class="teacher-card">
+          <div class="teacher-card-banner"></div>
+          <div class="teacher-avatar-wrap">
+            {% if teacher.avatar %}
+              <img src="{{ teacher.avatar.url }}" style="width:100%;height:100%;object-fit:cover" alt="">
+            {% else %}
+              {{ teacher.first_name|slice:":1" }}{{ teacher.last_name|slice:":1" }}
+            {% endif %}
+          </div>
+          <div class="teacher-card-body">
+            <div class="teacher-card-name">{{ teacher.get_full_name }}</div>
+            <div class="teacher-card-spec">{{ teacher.teacher_profile.specialization }}</div>
+            <div class="teacher-rating">
+              {% with rating=teacher.teacher_profile.rating %}
+              {% for i in "12345" %}
+              <i class="bi bi-star-fill" {% if forloop.counter <= rating %}style="color:var(--gold)"{% else %} style="color:var(--border)"{% endif %}style="font-size:0.75rem;"></i>
+              {% endfor %}
+              <span style="font-size:.8rem;color:var(--muted);margin-left:4px">({{ rating }})</span>
+              {% endwith %}
+            </div>
+            <div class="teacher-stats">
+              <span><i class="bi bi-people me-1"></i>{{ teacher.teacher_profile.total_students }} students</span>
+              <span><i class="bi bi-book me-1"></i>{{ teacher.teacher_profile.total_courses }} courses</span>
+            </div>
+            <div class="mb-2">
+              <span class="tag-pill" style="font-size:.75rem">{{ teacher.teacher_profile.get_qualification_display }}</span>
+            </div>
+            <a href="{% url 'landing:teacher_profile' teacher.id %}" class="btn btn-primary-elevate w-100" style="font-size:.875rem">View Profile</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-4">
+        <p class="text-muted">No teachers available yet. <a href="{% url 'auth:register_teacher' %}">Be the first to join!</a></p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="tag-pill mb-3">Simple Process</div>
+      <h2 class="section-heading" style="font-size:2.2rem">How Elevate Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3 step-card">
+        <div class="step-number">1</div>
+        <h6 style="font-weight:700;color:var(--blue-900)">Create Account</h6>
+        <p style="font-size:.875rem;color:var(--muted)">Sign up as a student or apply as a teacher. Email verification included.</p>
+      </div>
+      <div class="col-md-3 step-card">
+        <div class="step-number">2</div>
+        <h6 style="font-weight:700;color:var(--blue-900)">Browse Teachers</h6>
+        <p style="font-size:.875rem;color:var(--muted)">Explore verified teacher profiles, their specializations and courses.</p>
+      </div>
+      <div class="col-md-3 step-card">
+        <div class="step-number">3</div>
+        <h6 style="font-weight:700;color:var(--blue-900)">Subscribe & Enroll</h6>
+        <p style="font-size:.875rem;color:var(--muted)">Pay via MTN MoMo or Airtel Money and get enrolled in your program.</p>
+      </div>
+      <div class="col-md-3 step-card">
+        <div class="step-number">4</div>
+        <h6 style="font-weight:700;color:var(--blue-900)">Start Learning</h6>
+        <p style="font-size:.875rem;color:var(--muted)">Attend live lessons, submit assignments, and track your progress.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="mb-3">Ready to Elevate Your Education?</h2>
+    <p style="color:rgba(255,255,255,.8);font-size:1.05rem;margin-bottom:2rem">Join thousands of Ugandan students already learning on Elevate.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'auth:register_student' %}" class="btn btn-gold btn-lg px-5">Get Started Today</a>
+      <a href="{% url 'auth:register_teacher' %}" class="btn btn-lg" style="background:rgba(255,255,255,.15);color:white;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:.65rem 2rem">Apply as Teacher</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

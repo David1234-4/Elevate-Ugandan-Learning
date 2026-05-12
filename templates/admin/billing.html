@@ -1,0 +1,87 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Billing & Revenue{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Billing & Revenue</h1>
+  <p>Monitor all transactions, subscriptions and platform revenue.</p>
+</div>
+
+<!-- Revenue Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card gold">
+      <div class="stat-icon" style="background:#fef9c3"><i class="bi bi-cash-stack" style="color:#a16207"></i></div>
+      <div class="stat-value" style="font-size:1.6rem">{{ stats.total_revenue|floatformat:0 }}</div>
+      <div class="stat-label">Total Revenue (UGX)</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card blue">
+      <div class="stat-icon" style="background:var(--blue-100)"><i class="bi bi-credit-card" style="color:var(--blue-700)"></i></div>
+      <div class="stat-value">{{ stats.active_subs }}</div>
+      <div class="stat-label">Active Subscriptions</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card green">
+      <div class="stat-icon" style="background:#dcfce7"><i class="bi bi-check-circle" style="color:#16a34a"></i></div>
+      <div class="stat-value">{{ transactions|length }}</div>
+      <div class="stat-label">Total Transactions</div>
+    </div>
+  </div>
+</div>
+
+<!-- Subscriptions -->
+<div class="card-elevate mb-4">
+  <div class="card-header-elevate"><i class="bi bi-credit-card me-2"></i>All Subscriptions</div>
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead><tr><th>User</th><th>Plan</th><th>Status</th><th>Started</th><th>Expires</th></tr></thead>
+      <tbody>
+        {% for sub in subscriptions %}
+        <tr>
+          <td>
+            <div style="font-weight:600;font-size:.875rem">{{ sub.user.get_full_name }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">{{ sub.user.email }}</div>
+          </td>
+          <td style="font-size:.875rem">{{ sub.plan.name }}</td>
+          <td><span class="badge-elevate {% if sub.is_active %}badge-verified{% else %}badge-rejected{% endif %}">{{ sub.get_status_display }}</span></td>
+          <td style="font-size:.82rem;color:var(--muted)">{{ sub.started_at|date:"d M Y" }}</td>
+          <td style="font-size:.82rem;color:var(--muted)">{{ sub.expires_at|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No subscriptions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Transactions -->
+<div class="card-elevate">
+  <div class="card-header-elevate"><i class="bi bi-receipt me-2"></i>Recent Transactions</div>
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead><tr><th>Date</th><th>User</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td style="font-size:.8rem;color:var(--muted)">{{ tx.created_at|date:"d M Y H:i" }}</td>
+          <td>
+            <div style="font-weight:600;font-size:.875rem">{{ tx.user.get_full_name }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">{{ tx.user.get_role_display }}</div>
+          </td>
+          <td style="font-weight:700;color:var(--blue-900)">{{ tx.amount|floatformat:0 }} {{ tx.currency }}</td>
+          <td style="font-size:.82rem">{{ tx.get_payment_method_display }}</td>
+          <td><span class="badge-elevate {% if tx.status == 'success' %}badge-verified{% elif tx.status == 'pending' %}badge-pending{% else %}badge-rejected{% endif %}">{{ tx.get_status_display }}</span></td>
+          <td style="font-size:.72rem;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis">{{ tx.external_reference|truncatechars:16 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

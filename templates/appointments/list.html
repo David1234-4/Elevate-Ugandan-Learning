@@ -1,0 +1,96 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>Appointments</h1>
+    <p>Manage your one-on-one consultation sessions.</p>
+  </div>
+  {% if user.is_teacher %}
+  <a href="{% url 'appointments:availability' %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+    <i class="bi bi-clock me-1"></i>My Availability
+  </a>
+  {% endif %}
+</div>
+
+<!-- Status Tabs -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  <a href="?" class="btn btn-primary-elevate" style="font-size:.875rem">All</a>
+  <a href="?status=pending" class="btn btn-outline-elevate" style="font-size:.875rem">⏳ Pending</a>
+  <a href="?status=approved" class="btn btn-outline-elevate" style="font-size:.875rem">✅ Approved</a>
+  <a href="?status=completed" class="btn btn-outline-elevate" style="font-size:.875rem">🎓 Completed</a>
+</div>
+
+<div class="row g-3">
+  {% for apt in appointments %}
+  <div class="col-12">
+    <div class="card-elevate p-0" style="overflow:hidden">
+      <div class="d-flex">
+        <!-- Date Column -->
+        <div style="width:80px;flex-shrink:0;background:
+          {% if apt.status == 'approved' %}var(--blue-900)
+          {% elif apt.status == 'completed' %}#166534
+          {% elif apt.status == 'rejected' %}#991b1b
+          {% else %}#92400e{% endif %};
+          display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem .5rem;color:white">
+          {% if apt.scheduled_at %}
+          <div style="font-size:1.6rem;font-weight:900;line-height:1">{{ apt.scheduled_at|date:"d" }}</div>
+          <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;opacity:.8">{{ apt.scheduled_at|date:"M" }}</div>
+          <div style="font-size:.7rem;opacity:.7;margin-top:.25rem">{{ apt.scheduled_at|date:"H:i" }}</div>
+          {% else %}
+          <i class="bi bi-calendar-x" style="font-size:1.5rem;opacity:.6"></i>
+          <div style="font-size:.65rem;margin-top:.35rem;opacity:.7">TBD</div>
+          {% endif %}
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <div>
+              <div style="font-weight:700;color:var(--blue-900);font-size:.95rem">{{ apt.subject }}</div>
+              <div style="font-size:.82rem;color:var(--muted)">
+                {% if user.is_teacher %}
+                  Student: <strong>{{ apt.student.get_full_name }}</strong>
+                {% else %}
+                  Teacher: <strong>{{ apt.teacher.get_full_name }}</strong>
+                {% endif %}
+                &nbsp;·&nbsp;
+                <i class="bi bi-{% if apt.appointment_type == 'video_call' %}camera-video{% elif apt.appointment_type == 'chat' %}chat-dots{% else %}telephone{% endif %} me-1"></i>{{ apt.get_appointment_type_display }}
+                &nbsp;·&nbsp; {{ apt.duration_minutes }} min
+              </div>
+              {% if apt.description %}
+              <div style="font-size:.82rem;color:var(--muted);margin-top:.25rem">{{ apt.description|truncatechars:100 }}</div>
+              {% endif %}
+            </div>
+            <span class="badge-elevate badge-{{ apt.status }}" style="flex-shrink:0">{{ apt.get_status_display }}</span>
+          </div>
+
+          {% if apt.meeting_link and apt.status == 'approved' %}
+          <a href="{{ apt.meeting_link }}" target="_blank" class="btn btn-sm btn-primary-elevate mt-2" style="font-size:.78rem">
+            <i class="bi bi-camera-video me-1"></i>Join Session
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="p-3 d-flex flex-column justify-content-center gap-2 border-start" style="min-width:100px;background:var(--surface)">
+          <a href="{% url 'appointments:detail' apt.id %}" class="btn btn-sm btn-outline-elevate" style="font-size:.78rem">Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <i class="bi bi-calendar-x" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+    <h5 style="color:var(--blue-900);font-weight:700">No Appointments Yet</h5>
+    {% if user.is_student %}
+    <p class="text-muted mb-3">Book a one-on-one session with your teacher.</p>
+    <a href="{% url 'landing:teachers' %}" class="btn btn-primary-elevate">Find a Teacher</a>
+    {% else %}
+    <p class="text-muted">No appointment requests yet. Make sure your <a href="{% url 'appointments:availability' %}">availability is set</a>.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

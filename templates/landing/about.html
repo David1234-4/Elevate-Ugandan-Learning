@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block page_title %}About Elevate{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));padding:4rem 0;text-align:center;color:white">
+  <h1 style="font-family:var(--font-display);font-size:2.8rem;font-weight:800;margin-bottom:.75rem">About Elevate</h1>
+  <p style="font-size:1.1rem;color:rgba(255,255,255,.8);max-width:600px;margin:0 auto">Uganda's premier online learning platform, connecting students with verified expert teachers.</p>
+</div>
+<div class="container py-5">
+  <div class="row g-5 align-items-center mb-5">
+    <div class="col-lg-6">
+      <div class="tag-pill mb-3">Our Mission</div>
+      <h2 class="section-heading" style="font-size:2rem;margin-bottom:1rem">Elevating Education Across Uganda</h2>
+      <p style="color:var(--muted);line-height:1.8;margin-bottom:1rem">Elevate was founded with a clear mission: to make quality education accessible to every student in Uganda, regardless of their location or socio-economic background.</p>
+      <p style="color:var(--muted);line-height:1.8">We believe that every child deserves access to qualified, passionate teachers. By leveraging technology and mobile money payments, we're breaking down barriers to quality education.</p>
+    </div>
+    <div class="col-lg-6">
+      <div class="row g-3">
+        <div class="col-6"><div class="stat-card blue text-center"><div class="stat-value">500+</div><div class="stat-label">Students Enrolled</div></div></div>
+        <div class="col-6"><div class="stat-card green text-center"><div class="stat-value">50+</div><div class="stat-label">Verified Teachers</div></div></div>
+        <div class="col-6"><div class="stat-card gold text-center"><div class="stat-value">10+</div><div class="stat-label">Subjects Available</div></div></div>
+        <div class="col-6"><div class="stat-card blue text-center"><div class="stat-value">95%</div><div class="stat-label">Satisfaction Rate</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-4">
+    <h3 class="section-heading" style="margin-bottom:2rem">Ready to Join Uganda's Best Learning Platform?</h3>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{% url 'auth:register_student' %}" class="btn btn-primary-elevate btn-lg px-5">Start Learning Today</a>
+      <a href="{% url 'auth:register_teacher' %}" class="btn btn-outline-elevate btn-lg px-5">Apply as Teacher</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

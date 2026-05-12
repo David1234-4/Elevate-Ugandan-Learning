@@ -1,0 +1,172 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}{{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .video-container { position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; background:#000; }
+  .video-container iframe, .video-container video { position:absolute; top:0; left:0; width:100%; height:100%; border:none; border-radius:12px; }
+  .resource-item { display:flex; align-items:center; gap:12px; padding:.75rem; border-radius:9px; border:1px solid var(--border); margin-bottom:.5rem; transition:all .2s; }
+  .resource-item:hover { background:var(--blue-100); border-color:var(--blue-400); }
+  .resource-icon { width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Breadcrumb -->
+<nav style="margin-bottom:1.25rem">
+  <span style="font-size:.85rem;color:var(--muted)">
+    <a href="{% url 'courses:list' %}" style="color:var(--muted);text-decoration:none">Courses</a> /
+    <a href="{% url 'courses:detail' course.slug %}" style="color:var(--muted);text-decoration:none">{{ course.title }}</a> /
+    <strong style="color:var(--blue-900)">{{ lesson.title }}</strong>
+  </span>
+</nav>
+
+<div class="row g-4">
+  <!-- Main Content -->
+  <div class="col-lg-8">
+    <!-- Video / Live Lesson -->
+    {% if lesson.lesson_type == 'video' or lesson.lesson_type == 'video_live' %}
+    <div class="mb-4">
+      {% if lesson.video_url %}
+      {% with vid=lesson.video_url %}
+      {% if 'youtube' in vid or 'youtu.be' in vid %}
+      <div class="video-container">
+        {% if 'youtu.be' in vid %}
+        <iframe src="https://www.youtube.com/embed/{{ vid|slice:'-11:' }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        {% else %}
+        <iframe src="{{ vid|replace:'watch?v=','embed/' }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        {% endif %}
+      </div>
+      {% elif 'vimeo' in vid %}
+      <div class="video-container">
+        <iframe src="https://player.vimeo.com/video/{{ vid|slice:'-9:' }}" allowfullscreen></iframe>
+      </div>
+      {% else %}
+      <div class="video-container">
+        <iframe src="{{ vid }}" allowfullscreen></iframe>
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% elif lesson.video_file %}
+      <div class="video-container">
+        <video controls>
+          <source src="{{ lesson.video_file.url }}">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      {% elif lesson.lesson_type == 'video_live' and lesson.meeting_link %}
+      <div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));border-radius:16px;padding:3rem 2rem;text-align:center;color:white">
+        <div style="font-size:3rem;margin-bottom:1rem">📹</div>
+        <h3 style="font-family:var(--font-display);font-weight:800;margin-bottom:.5rem">Live Session</h3>
+        {% if lesson.scheduled_at %}
+        <p style="color:rgba(255,255,255,.8);margin-bottom:1.5rem">Scheduled: {{ lesson.scheduled_at|date:"l, d F Y · H:i" }}</p>
+        {% endif %}
+        <a href="{{ lesson.meeting_link }}" target="_blank" class="btn btn-gold btn-lg px-5">
+          <i class="bi bi-camera-video me-2"></i>Join Live Session
+        </a>
+      </div>
+      {% else %}
+      <div style="background:var(--blue-100);border-radius:12px;padding:3rem;text-align:center;color:var(--blue-900)">
+        <i class="bi bi-camera-video" style="font-size:3rem;margin-bottom:.75rem;display:block"></i>
+        <p>Video content will be available here.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Reading Content -->
+    {% if lesson.lesson_type == 'reading' and lesson.content %}
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate"><i class="bi bi-file-text me-2"></i>Reading Material</div>
+      <div class="p-4" style="line-height:1.8;font-size:.95rem;color:var(--text)">
+        {{ lesson.content|linebreaks }}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Lesson Info -->
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate">
+        <div class="d-flex align-items-center justify-content-between">
+          <span>
+            <i class="bi bi-{% if lesson.lesson_type == 'video' %}play-circle{% elif lesson.lesson_type == 'video_live' %}camera-video{% else %}file-text{% endif %} me-2"></i>
+            {{ lesson.title }}
+          </span>
+          <span class="badge-elevate badge-{{ lesson.status }}">{{ lesson.get_status_display }}</span>
+        </div>
+      </div>
+      <div class="p-3">
+        {% if lesson.description %}
+        <p style="color:var(--text);line-height:1.7">{{ lesson.description }}</p>
+        {% endif %}
+        <div class="d-flex gap-4 flex-wrap" style="font-size:.82rem;color:var(--muted)">
+          <span><i class="bi bi-tag me-1"></i>{{ lesson.get_lesson_type_display }}</span>
+          {% if lesson.duration_minutes %}<span><i class="bi bi-clock me-1"></i>{{ lesson.duration_minutes }} minutes</span>{% endif %}
+          {% if lesson.scheduled_at %}<span><i class="bi bi-calendar me-1"></i>{{ lesson.scheduled_at|date:"d M Y, H:i" }}</span>{% endif %}
+        </div>
+        {% if is_owner %}
+        <div class="mt-3 d-flex gap-2">
+          <a href="{% url 'courses:resource_add' lesson.id %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+            <i class="bi bi-upload me-1"></i>Upload Resource
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Resources -->
+    {% if resources %}
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-paperclip me-2"></i>Downloadable Resources</div>
+      <div class="p-3">
+        {% for resource in resources %}
+        <div class="resource-item">
+          <div class="resource-icon" style="background:{% if resource.file_type == 'pdf' %}#fee2e2;color:#991b1b{% elif resource.file_type in 'docx,doc' %}#dbeafe;color:var(--blue-900){% elif resource.file_type in 'xlsx,xls' %}#dcfce7;color:#166534{% elif resource.file_type in 'pptx,ppt' %}#fff7ed;color:#c2410c{% else %}var(--blue-100);color:var(--blue-700){% endif %}">
+            <i class="bi bi-file-earmark-{% if resource.file_type == 'pdf' %}pdf{% elif resource.file_type in 'docx,doc' %}word{% elif resource.file_type in 'xlsx,xls' %}excel{% elif resource.file_type in 'pptx,ppt' %}ppt{% else %}arrow-down{% endif %}"></i>
+          </div>
+          <div class="flex-1">
+            <div style="font-weight:600;font-size:.9rem">{{ resource.title }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">{{ resource.file_type|upper }} · Uploaded {{ resource.uploaded_at|date:"d M Y" }}</div>
+          </div>
+          <a href="{{ resource.file.url }}" download class="btn btn-sm btn-outline-elevate" style="font-size:.78rem;padding:.35rem .8rem">
+            <i class="bi bi-download me-1"></i>Download
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card-elevate mb-3">
+      <div class="card-header-elevate"><i class="bi bi-grid me-2"></i>Course Contents</div>
+      <div class="p-0" style="max-height:480px;overflow-y:auto">
+        {% for module in course.modules.all %}
+        <div style="padding:.65rem 1rem;background:var(--blue-100);font-size:.8rem;font-weight:700;color:var(--blue-900);border-bottom:1px solid var(--border)">
+          {{ module.title }}
+        </div>
+        {% for l in module.lessons.all %}
+        <a href="{% url 'courses:lesson_view' l.id %}" style="display:flex;align-items:center;gap:10px;padding:.65rem 1rem;text-decoration:none;border-bottom:1px solid var(--border);{% if l.id == lesson.id %}background:var(--blue-100){% else %}background:white{% endif %}">
+          <i class="bi bi-{% if l.lesson_type == 'video' %}play-circle{% elif l.lesson_type == 'video_live' %}camera-video{% elif l.lesson_type == 'reading' %}file-text{% else %}clipboard{% endif %}"
+            style="color:{% if l.id == lesson.id %}var(--blue-700){% else %}var(--muted){% endif %};font-size:.9rem"></i>
+          <span style="font-size:.82rem;font-weight:{% if l.id == lesson.id %}700{% else %}400{% endif %};color:{% if l.id == lesson.id %}var(--blue-900){% else %}var(--text){% endif %}">{{ l.title }}</span>
+          {% if l.duration_minutes %}<span class="ms-auto" style="font-size:.72rem;color:var(--muted)">{{ l.duration_minutes }}m</span>{% endif %}
+        </a>
+        {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-arrow-left-right me-2"></i>Navigation</div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'courses:detail' course.slug %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-arrow-left me-1"></i>Back to Course
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

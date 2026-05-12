@@ -1,0 +1,54 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Grade Submission{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Grade Submission</h1>
+  <p>{{ submission.assessment.title }} — {{ submission.student.get_full_name }}</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate"><i class="bi bi-file-text me-2"></i>Student's Answer</div>
+      <div class="p-4">
+        {% if submission.text_answer %}
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;font-size:.9rem;line-height:1.8;white-space:pre-wrap">{{ submission.text_answer }}</div>
+        {% endif %}
+        {% if submission.file %}
+        <a href="{{ submission.file.url }}" download class="btn btn-outline-elevate mt-3" style="font-size:.875rem">
+          <i class="bi bi-download me-1"></i>Download Submitted File
+        </a>
+        {% endif %}
+        {% if not submission.text_answer and not submission.file %}
+        <p class="text-muted">No text answer or file submitted.</p>
+        {% endif %}
+        <div class="mt-3" style="font-size:.78rem;color:var(--muted)">
+          Submitted: {{ submission.submitted_at|date:"d M Y H:i" }}
+          &nbsp;·&nbsp; Status: <strong>{{ submission.get_status_display }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-star me-2"></i>Grade & Feedback</div>
+      <div class="p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Score (out of {{ submission.assessment.max_score }}) *</label>
+            <input type="number" name="score" class="form-control" min="0" max="{{ submission.assessment.max_score }}"
+              value="{{ submission.score|default:'' }}" placeholder="e.g. 85" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Feedback for Student</label>
+            <textarea name="feedback" class="form-control" rows="5" placeholder="Provide constructive feedback...">{{ submission.feedback }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100">
+            <i class="bi bi-check-circle me-2"></i>Submit Grade
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

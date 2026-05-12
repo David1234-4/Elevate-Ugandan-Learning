@@ -1,0 +1,59 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>Notifications</h1>
+    <p>Stay up to date with your learning activity.</p>
+  </div>
+  <a href="{% url 'notifications:mark_all_read' %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+    <i class="bi bi-check2-all me-1"></i>Mark All Read
+  </a>
+</div>
+
+<div class="card-elevate">
+  <div class="p-0">
+    {% for notif in notifications %}
+    <div class="d-flex align-items-start gap-3 p-3 {% if not forloop.last %}border-bottom{% endif %} {% if not notif.is_read %}" style="background:#f0f7ff{% endif %}">
+      <div style="width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+        {% if notif.notification_type == 'success' %}background:#dcfce7;color:#166534
+        {% elif notif.notification_type == 'warning' %}background:#fef9c3;color:#a16207
+        {% elif notif.notification_type == 'error' %}background:#fee2e2;color:#991b1b
+        {% else %}background:var(--blue-100);color:var(--blue-700){% endif %}">
+        <i class="bi bi-
+          {% if notif.category == 'enrollment' %}person-check
+          {% elif notif.category == 'lesson' %}play-circle
+          {% elif notif.category == 'assignment' %}clipboard-check
+          {% elif notif.category == 'appointment' %}calendar-check
+          {% elif notif.category == 'billing' %}credit-card
+          {% elif notif.category == 'message' %}chat-dots
+          {% else %}bell{% endif %}"></i>
+      </div>
+      <div class="flex-1">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div style="font-weight:{% if not notif.is_read %}700{% else %}500{% endif %};font-size:.9rem;color:var(--blue-900)">
+            {{ notif.title }}
+          </div>
+          <div style="font-size:.72rem;color:var(--muted);white-space:nowrap">{{ notif.created_at|timesince }} ago</div>
+        </div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem">{{ notif.message }}</div>
+        {% if notif.action_url %}
+        <a href="{{ notif.action_url }}" style="font-size:.78rem;color:var(--blue-700);font-weight:600;margin-top:.35rem;display:inline-block">
+          View Details <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        {% endif %}
+      </div>
+      {% if not notif.is_read %}
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--blue-700);flex-shrink:0;margin-top:6px"></div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+      <i class="bi bi-bell-slash" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+      <p class="text-muted">You're all caught up — no notifications!</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Subjects{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Browse Subjects</h1>
+  <p>Subscribe to subjects you want to study. Each subscription gives you full access for 30 days.</p>
+</div>
+<div class="row g-3">
+  {% for subject in subjects %}
+  <div class="col-md-4 col-lg-3">
+    <div class="card-elevate p-3 text-center">
+      <div style="width:56px;height:56px;border-radius:14px;background:{{ subject.color }}20;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;color:{{ subject.color }};font-size:1.5rem">
+        <i class="bi bi-{{ subject.icon|default:'book' }}"></i>
+      </div>
+      <div style="font-weight:700;color:var(--blue-900);margin-bottom:.25rem">{{ subject.name }}</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem">{{ subject.code }}</div>
+      <div style="font-weight:800;color:var(--blue-900);font-size:1.1rem;margin-bottom:.75rem">
+        {{ subject.monthly_fee|floatformat:0 }} UGX<span style="font-size:.7rem;font-weight:400;color:var(--muted)">/month</span>
+      </div>
+      {% if subject.id in my_subscriptions %}
+      <span class="badge-elevate badge-verified w-100 d-block py-2">✓ Subscribed</span>
+      {% else %}
+      <a href="{% url 'billing:student_subscribe' subject.id %}" class="btn btn-primary-elevate w-100" style="font-size:.875rem">Subscribe</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-4 text-muted">No subjects available.</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block page_title %}Browse Teachers{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--blue-900),var(--blue-700));padding:3.5rem 0;text-align:center;color:white">
+  <h1 style="font-family:var(--font-display);font-size:2.4rem;font-weight:800;margin-bottom:.75rem">Find Your Perfect Teacher</h1>
+  <p style="color:rgba(255,255,255,.8);font-size:1.05rem;margin-bottom:2rem">All teachers are verified by our admin team</p>
+  <form method="get" class="d-flex justify-content-center gap-2 flex-wrap px-3">
+    <input type="text" name="q" value="{{ query }}" class="form-control" style="max-width:320px;border-radius:10px;border:none;padding:.75rem 1rem"
+      placeholder="Search by name or subject...">
+    <select name="subject" class="form-select" style="max-width:200px;border-radius:10px;border:none;padding:.75rem 1rem">
+      <option value="">All Subjects</option>
+      {% for subj in subjects %}
+      <option value="{{ subj.id }}" {% if subject_filter == subj.id|stringformat:"i" %}selected{% endif %}>{{ subj.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-gold px-4">Search</button>
+  </form>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    {% for teacher in teachers %}
+    <div class="col-md-6 col-lg-4">
+      <div class="teacher-card" style="background:white;border-radius:16px;overflow:hidden;border:1px solid var(--border);transition:all .3s">
+        <div style="height:72px;background:linear-gradient(135deg,var(--blue-700),var(--blue-900))"></div>
+        <div style="width:72px;height:72px;border-radius:50%;border:3px solid white;overflow:hidden;margin:-36px auto 0;background:var(--blue-100);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:var(--blue-700)">
+          {% if teacher.avatar %}<img src="{{ teacher.avatar.url }}" style="width:100%;height:100%;object-fit:cover" alt="">{% else %}{{ teacher.first_name|slice:":1" }}{{ teacher.last_name|slice:":1" }}{% endif %}
+        </div>
+        <div style="padding:1rem 1.25rem 1.25rem;text-align:center">
+          <div style="font-weight:700;font-size:1rem;color:var(--blue-900)">{{ teacher.get_full_name }}</div>
+          <div style="font-size:.82rem;color:var(--muted);margin-top:.15rem">{{ teacher.teacher_profile.specialization }}</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin:.5rem 0">
+            {% with r=teacher.teacher_profile.rating %}
+            {% for i in "12345" %}<i class="bi bi-star-fill" style="color:{% if forloop.counter <= r %}var(--gold){% else %}var(--border){% endif %};font-size:.75rem"></i>{% endfor %}
+            <span style="font-size:.78rem;color:var(--muted);margin-left:4px">{{ r }}</span>
+            {% endwith %}
+          </div>
+          <div style="display:flex;justify-content:center;gap:1.5rem;font-size:.78rem;color:var(--muted);margin:.35rem 0 .75rem">
+            <span><i class="bi bi-people me-1"></i>{{ teacher.teacher_profile.total_students }} students</span>
+            <span><i class="bi bi-book me-1"></i>{{ teacher.teacher_profile.total_courses }} courses</span>
+          </div>
+          <div class="mb-2">
+            <span class="tag-pill" style="font-size:.72rem">{{ teacher.teacher_profile.get_qualification_display }}</span>
+            {% if teacher.teacher_profile.years_experience %}
+            <span class="tag-pill ms-1" style="font-size:.72rem">{{ teacher.teacher_profile.years_experience }} yrs exp</span>
+            {% endif %}
+          </div>
+          <a href="{% url 'landing:teacher_profile' teacher.id %}" class="btn btn-primary-elevate w-100" style="font-size:.875rem;margin-top:.35rem">View Profile & Apply</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-search" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+      <h5 style="color:var(--blue-900)">No teachers found</h5>
+      <p class="text-muted">Try adjusting your search or browse all teachers.</p>
+      <a href="{% url 'landing:teachers' %}" class="btn btn-outline-elevate">Clear Filters</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

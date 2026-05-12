@@ -1,0 +1,184 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Hello, {{ user.first_name }}! 👋</h1>
+  <p>Student ID: <strong>{{ profile.student_id }}</strong> &nbsp;·&nbsp; Level: <strong>{{ profile.get_level_display }}</strong></p>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card blue">
+      <div class="stat-icon" style="background:var(--blue-100)"><i class="bi bi-person-badge" style="color:var(--blue-700)"></i></div>
+      <div class="stat-value">{{ my_enrollments.count }}</div>
+      <div class="stat-label">My Teachers</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card green">
+      <div class="stat-icon" style="background:#dcfce7"><i class="bi bi-grid" style="color:#16a34a"></i></div>
+      <div class="stat-value">{{ subscribed_subjects.count }}</div>
+      <div class="stat-label">Subscribed Subjects</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card gold">
+      <div class="stat-icon" style="background:#fef9c3"><i class="bi bi-clipboard2-check" style="color:#a16207"></i></div>
+      <div class="stat-value">{{ pending_assignments }}</div>
+      <div class="stat-label">Pending Assignments</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card blue">
+      <div class="stat-icon" style="background:#f0f9ff"><i class="bi bi-calendar-check" style="color:#0284c7"></i></div>
+      <div class="stat-value">{{ upcoming_appointments.count }}</div>
+      <div class="stat-label">Appointments</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Upcoming Lessons -->
+  <div class="col-lg-8">
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-camera-video me-2"></i>Upcoming Live Lessons</span>
+        <a href="{% url 'courses:list' %}" class="btn btn-sm btn-primary-elevate">All Courses</a>
+      </div>
+      <div class="p-3">
+        {% for lesson in upcoming_lessons %}
+        <div class="d-flex align-items-center gap-3 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="text-align:center;min-width:56px;background:linear-gradient(135deg,var(--blue-700),var(--blue-900));border-radius:12px;padding:.65rem .5rem;color:white">
+            <div style="font-size:1.2rem;font-weight:800;line-height:1">{{ lesson.scheduled_at|date:"d" }}</div>
+            <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;opacity:.8">{{ lesson.scheduled_at|date:"M" }}</div>
+          </div>
+          <div class="flex-1">
+            <div style="font-weight:700;font-size:.95rem;color:var(--blue-900)">{{ lesson.title }}</div>
+            <div style="font-size:.8rem;color:var(--muted)">
+              {{ lesson.course.title }} &nbsp;·&nbsp;
+              <i class="bi bi-clock me-1"></i>{{ lesson.scheduled_at|date:"H:i" }}
+              &nbsp;·&nbsp; {{ lesson.duration_minutes }} min
+            </div>
+          </div>
+          <div>
+            {% if lesson.meeting_link %}
+            <a href="{{ lesson.meeting_link }}" target="_blank" class="btn btn-sm btn-primary-elevate">
+              <i class="bi bi-camera-video me-1"></i>Join
+            </a>
+            {% else %}
+            <span class="badge-elevate badge-pending">Scheduled</span>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4">
+          <i class="bi bi-camera-video-off" style="font-size:2.5rem;color:var(--border);display:block;margin-bottom:.75rem"></i>
+          <p class="text-muted mb-2" style="font-size:.9rem">No upcoming live lessons</p>
+          <a href="{% url 'landing:teachers' %}" class="btn btn-outline-elevate" style="font-size:.875rem">Find a Teacher</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- My Teachers -->
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-people me-2"></i>My Teachers</div>
+      <div class="p-3">
+        {% for enrollment in my_enrollments %}
+        <div class="d-flex align-items-center gap-3 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="avatar-circle" style="width:48px;height:48px;font-size:1rem">
+            {% if enrollment.teacher.avatar %}
+            <img src="{{ enrollment.teacher.avatar.url }}" style="width:100%;height:100%;border-radius:50%;object-fit:cover" alt="">
+            {% else %}
+            {{ enrollment.teacher.first_name|slice:":1" }}{{ enrollment.teacher.last_name|slice:":1" }}
+            {% endif %}
+          </div>
+          <div class="flex-1">
+            <div style="font-weight:700;font-size:.95rem;color:var(--blue-900)">{{ enrollment.teacher.get_full_name }}</div>
+            <div style="font-size:.8rem;color:var(--muted)">{{ enrollment.teacher.teacher_profile.specialization }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'courses:list' %}" class="btn btn-sm btn-outline-elevate" style="font-size:.78rem">Courses</a>
+            <a href="{% url 'appointments:request' enrollment.teacher.id %}" class="btn btn-sm btn-primary-elevate" style="font-size:.78rem">Book Session</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4">
+          <p class="text-muted mb-2" style="font-size:.9rem">You haven't enrolled with any teacher yet.</p>
+          <a href="{% url 'landing:teachers' %}" class="btn btn-primary-elevate" style="font-size:.875rem">Browse Teachers</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <!-- Quick Actions -->
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate"><i class="bi bi-lightning me-2"></i>Quick Actions</div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'landing:teachers' %}" class="btn btn-primary-elevate" style="font-size:.875rem">
+          <i class="bi bi-search me-2"></i>Find Teachers
+        </a>
+        <a href="{% url 'courses:subjects' %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-grid me-2"></i>Browse Subjects
+        </a>
+        <a href="{% url 'assessments:list' %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-clipboard-check me-2"></i>My Assignments
+        </a>
+        <a href="{% url 'chat:list' %}" class="btn btn-outline-elevate" style="font-size:.875rem">
+          <i class="bi bi-chat-dots me-2"></i>Study Chat
+        </a>
+      </div>
+    </div>
+
+    <!-- Subscribed Subjects -->
+    <div class="card-elevate mb-4">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-grid me-2"></i>My Subjects</span>
+        <a href="{% url 'courses:subjects' %}" class="btn btn-sm btn-primary-elevate">Browse</a>
+      </div>
+      <div class="p-3">
+        {% for subject in subscribed_subjects %}
+        <div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="width:32px;height:32px;border-radius:8px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-700);font-size:.9rem">
+            <i class="bi bi-{{ subject.icon|default:'book' }}"></i>
+          </div>
+          <div style="font-weight:600;font-size:.875rem">{{ subject.name }}</div>
+          <span class="ms-auto badge-elevate badge-verified" style="font-size:.7rem">Active</span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-2" style="font-size:.82rem">No subject subscriptions yet</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="card-elevate">
+      <div class="card-header-elevate d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-check me-2"></i>Appointments</span>
+        <a href="{% url 'appointments:list' %}" class="btn btn-sm btn-primary-elevate">View All</a>
+      </div>
+      <div class="p-3">
+        {% for apt in upcoming_appointments %}
+        <div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="min-width:40px;text-align:center;background:var(--blue-100);border-radius:8px;padding:.35rem .25rem">
+            <div style="font-size:.9rem;font-weight:800;color:var(--blue-900);line-height:1">{{ apt.scheduled_at|date:"d" }}</div>
+            <div style="font-size:.6rem;text-transform:uppercase;color:var(--blue-700);font-weight:700">{{ apt.scheduled_at|date:"M" }}</div>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:.85rem">{{ apt.teacher.get_full_name }}</div>
+            <div style="font-size:.75rem;color:var(--muted)">{{ apt.subject }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-2" style="font-size:.82rem">No upcoming appointments</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

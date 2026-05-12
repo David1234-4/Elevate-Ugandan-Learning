@@ -1,0 +1,58 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Manage Students{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Manage Students</h1>
+  <p>View and monitor all students registered on the platform.</p>
+</div>
+
+<div class="card-elevate">
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Student ID</th>
+          <th>Level</th>
+          <th>School</th>
+          <th>Parent Contact</th>
+          <th>Enrolled</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sp in students %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle" style="width:36px;height:36px;font-size:.8rem">
+                {{ sp.user.first_name|slice:":1" }}{{ sp.user.last_name|slice:":1" }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:.875rem">{{ sp.user.get_full_name }}</div>
+                <div style="font-size:.75rem;color:var(--muted)">{{ sp.user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.875rem;font-weight:600;color:var(--blue-700)">{{ sp.student_id }}</td>
+          <td style="font-size:.875rem">{{ sp.get_level_display }}</td>
+          <td style="font-size:.875rem">{{ sp.school|default:"—" }}</td>
+          <td style="font-size:.78rem;color:var(--muted)">
+            {% if sp.parent_name %}{{ sp.parent_name }}<br>{{ sp.parent_phone }}{% else %}—{% endif %}
+          </td>
+          <td style="font-size:.78rem;color:var(--muted)">{{ sp.enrollment_date|date:"d M Y" }}</td>
+          <td>
+            <span class="badge-elevate {% if sp.is_active %}badge-verified{% else %}badge-rejected{% endif %}">
+              {% if sp.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No students registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

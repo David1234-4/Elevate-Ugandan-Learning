@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block page_title %}Sign In{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 70px);
+    display: flex; align-items: center;
+    background: linear-gradient(135deg, var(--blue-900) 0%, #0d2558 60%, #1a3f8f 100%);
+    padding: 2rem 0;
+  }
+  .auth-card {
+    background: white; border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.25);
+    overflow: hidden; max-width: 460px; width: 100%;
+    margin: 0 auto;
+  }
+  .auth-card-header {
+    background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+    padding: 2.5rem 2rem 2rem; text-align: center;
+  }
+  .auth-logo {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: rgba(255,255,255,.15); margin: 0 auto 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; color: white;
+  }
+  .auth-card-header h2 { color: white; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; }
+  .auth-card-header p { color: rgba(255,255,255,.7); margin: .5rem 0 0; font-size: .9rem; }
+  .auth-card-body { padding: 2rem; }
+  .auth-divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--muted); font-size: .8rem; margin: 1.25rem 0;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div class="auth-logo">E</div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your Elevate account</p>
+      </div>
+      <div class="auth-card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+            <div class="text-danger" style="font-size:.82rem;margin-top:.3rem">{{ form.username.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label mb-0">Password</label>
+              <a href="{% url 'auth:password_reset_request' %}" style="font-size:.82rem;color:var(--blue-700)">Forgot password?</a>
+            </div>
+            {{ form.password }}
+            {% if form.password.errors %}
+            <div class="text-danger" style="font-size:.82rem;margin-top:.3rem">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-4 d-flex align-items-center gap-2">
+            {{ form.remember_me }}
+            <label class="form-check-label" style="font-size:.875rem;cursor:pointer">Remember me for 24 hours</label>
+          </div>
+          {% if form.non_field_errors %}
+          <div class="alert alert-elevate alert-danger mb-3">
+            <i class="bi bi-x-circle"></i> {{ form.non_field_errors.0 }}
+          </div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary-elevate w-100 py-2" style="font-size:1rem">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </button>
+        </form>
+
+        <div class="auth-divider">Or continue with</div>
+
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <a href="{% url 'auth:register_student' %}" class="btn btn-outline-elevate w-100" style="font-size:.875rem">
+              <i class="bi bi-mortarboard me-1"></i> I'm a Student
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{% url 'auth:register_teacher' %}" class="btn btn-outline-elevate w-100" style="font-size:.875rem">
+              <i class="bi bi-person-badge me-1"></i> I'm a Teacher
+            </a>
+          </div>
+        </div>
+
+        <p class="text-center mb-0" style="font-size:.875rem;color:var(--muted)">
+          Don't have an account? <a href="{% url 'auth:register_student' %}" style="color:var(--blue-700);font-weight:600">Create one free</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Create Course{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Create New Course</h1>
+  <p>Build a structured course for your students.</p>
+</div>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-book me-2"></i>Course Information</div>
+      <div class="p-4">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Course Title *</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="text-danger" style="font-size:.8rem">{{ form.title.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Subject *</label>
+              {{ form.subject }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Level *</label>
+              {{ form.level }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description *</label>
+              {{ form.description }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Course Thumbnail</label>
+              {{ form.thumbnail }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Intro Video URL</label>
+              {{ form.intro_video_url }}
+              <div style="font-size:.75rem;color:var(--muted);margin-top:.25rem">YouTube or Vimeo link</div>
+            </div>
+            <div class="col-12">
+              <div class="d-flex align-items-center gap-2 p-3" style="background:var(--blue-100);border-radius:10px">
+                {{ form.is_published }}
+                <label class="form-check-label" style="cursor:pointer;font-weight:500">
+                  Publish this course immediately (students can see it)
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary-elevate px-4">
+              <i class="bi bi-check-circle me-2"></i>Create Course
+            </button>
+            <a href="{% url 'courses:list' %}" class="btn btn-outline-elevate">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

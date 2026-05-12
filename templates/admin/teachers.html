@@ -1,0 +1,123 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Manage Teachers{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>Manage Teachers</h1>
+    <p>Verify, suspend, and monitor all teachers on the platform.</p>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  {% for status, label in status_choices %}
+  {% empty %}
+  <a href="{% url 'dashboard:admin_teachers' %}" class="btn {% if not status_filter %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">All</a>
+  <a href="?status=pending" class="btn {% if status_filter == 'pending' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem;background:{% if status_filter == 'pending' %}var(--gold);color:var(--dark){% endif %}">
+    Pending
+  </a>
+  <a href="?status=verified" class="btn {% if status_filter == 'verified' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">Verified</a>
+  <a href="?status=suspended" class="btn {% if status_filter == 'suspended' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">Suspended</a>
+  <a href="?status=rejected" class="btn {% if status_filter == 'rejected' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">Rejected</a>
+  {% endfor %}
+  <a href="{% url 'dashboard:admin_teachers' %}" class="btn {% if not status_filter %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">All</a>
+  <a href="?status=pending" class="btn {% if status_filter == 'pending' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">⏳ Pending</a>
+  <a href="?status=verified" class="btn {% if status_filter == 'verified' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">✅ Verified</a>
+  <a href="?status=suspended" class="btn {% if status_filter == 'suspended' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">🚫 Suspended</a>
+  <a href="?status=rejected" class="btn {% if status_filter == 'rejected' %}btn-primary-elevate{% else %}btn-outline-elevate{% endif %}" style="font-size:.875rem">❌ Rejected</a>
+</div>
+
+<div class="card-elevate">
+  <div class="table-responsive">
+    <table class="table-elevate">
+      <thead>
+        <tr>
+          <th>Teacher</th>
+          <th>Specialization</th>
+          <th>Qualification</th>
+          <th>Status</th>
+          <th>Subscription</th>
+          <th>Students</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tp in teachers %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle" style="width:38px;height:38px;font-size:.85rem">
+                {{ tp.user.first_name|slice:":1" }}{{ tp.user.last_name|slice:":1" }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:.9rem">{{ tp.user.get_full_name }}</div>
+                <div style="font-size:.78rem;color:var(--muted)">{{ tp.user.email }}</div>
+                <div style="font-size:.75rem;color:var(--muted)">{{ tp.user.phone }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.875rem">{{ tp.specialization }}</td>
+          <td style="font-size:.875rem">{{ tp.get_qualification_display }}</td>
+          <td>
+            <span class="badge-elevate badge-{{ tp.status }}">
+              {{ tp.get_status_display }}
+            </span>
+          </td>
+          <td>
+            {% if tp.subscription_active %}
+            <span class="badge-elevate badge-verified">Active</span>
+            {% else %}
+            <span class="badge-elevate badge-pending">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="font-size:.875rem">{{ tp.total_students }}</td>
+          <td style="font-size:.78rem;color:var(--muted)">{{ tp.created_at|date:"d M Y" }}</td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              {% if tp.status == 'pending' %}
+              <form method="post" action="{% url 'dashboard:admin_verify_teacher' tp.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify">
+                <button type="submit" class="btn btn-sm" style="background:#dcfce7;color:#166534;border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                  <i class="bi bi-check-lg"></i> Verify
+                </button>
+              </form>
+              {% endif %}
+              {% if tp.status == 'verified' %}
+              <form method="post" action="{% url 'dashboard:admin_verify_teacher' tp.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="suspend">
+                <button type="submit" class="btn btn-sm" style="background:#fff7ed;color:#9a3412;border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                  <i class="bi bi-pause-circle"></i> Suspend
+                </button>
+              </form>
+              {% endif %}
+              {% if tp.status == 'suspended' %}
+              <form method="post" action="{% url 'dashboard:admin_verify_teacher' tp.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify">
+                <button type="submit" class="btn btn-sm" style="background:#dcfce7;color:#166534;border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reinstate
+                </button>
+              </form>
+              {% endif %}
+              {% if tp.national_id_document %}
+              <a href="{{ tp.national_id_document.url }}" target="_blank" class="btn btn-sm" style="background:var(--blue-100);color:var(--blue-700);border:none;border-radius:6px;padding:.3rem .65rem;font-size:.78rem;font-weight:600">
+                <i class="bi bi-file-earmark"></i> ID
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">No teachers found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

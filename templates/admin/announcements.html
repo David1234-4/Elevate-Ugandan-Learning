@@ -1,0 +1,71 @@
+{% extends 'base_dashboard.html' %}
+{% block page_title %}Announcements{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+  <h1>Announcements</h1>
+  <p>Broadcast important messages to teachers, students, and parents.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-megaphone me-2"></i>New Announcement</div>
+      <div class="p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="Announcement title" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message *</label>
+            <textarea name="content" class="form-control" rows="5" placeholder="Your announcement message..." required></textarea>
+          </div>
+          <div class="row g-2 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Target Audience</label>
+              <select name="target" class="form-select">
+                <option value="all">Everyone</option>
+                <option value="teachers">Teachers Only</option>
+                <option value="students">Students Only</option>
+                <option value="parents">Parents Only</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <input type="number" name="priority" class="form-control" value="0" min="0" max="10">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-elevate w-100">
+            <i class="bi bi-send me-2"></i>Publish Announcement
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-elevate">
+      <div class="card-header-elevate"><i class="bi bi-list me-2"></i>All Announcements</div>
+      <div class="p-0">
+        {% for ann in announcements %}
+        <div class="p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <div style="font-weight:700;color:var(--blue-900);font-size:.9rem">{{ ann.title }}</div>
+            <div class="d-flex gap-1 flex-shrink-0">
+              <span class="badge-elevate badge-active" style="font-size:.7rem">{{ ann.get_target_display }}</span>
+              {% if not ann.is_active %}<span class="badge-elevate badge-rejected" style="font-size:.7rem">Inactive</span>{% endif %}
+            </div>
+          </div>
+          <div style="font-size:.82rem;color:var(--muted);margin-bottom:.35rem">{{ ann.content|truncatechars:120 }}</div>
+          <div style="font-size:.72rem;color:var(--muted)">{{ ann.created_at|date:"d M Y H:i" }} · Priority: {{ ann.priority }}</div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4 text-muted">No announcements yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
