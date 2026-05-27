@@ -28,25 +28,9 @@
     {% if lesson.lesson_type == 'video' or lesson.lesson_type == 'video_live' %}
     <div class="mb-4">
       {% if lesson.video_url %}
-      {% with vid=lesson.video_url %}
-      {% if 'youtube' in vid or 'youtu.be' in vid %}
       <div class="video-container">
-        {% if 'youtu.be' in vid %}
-        <iframe src="https://www.youtube.com/embed/{{ vid|slice:'-11:' }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-        {% else %}
-        <iframe src="{{ vid|replace:'watch?v=','embed/' }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-        {% endif %}
+        <iframe src="{{ video_src }}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
       </div>
-      {% elif 'vimeo' in vid %}
-      <div class="video-container">
-        <iframe src="https://player.vimeo.com/video/{{ vid|slice:'-9:' }}" allowfullscreen></iframe>
-      </div>
-      {% else %}
-      <div class="video-container">
-        <iframe src="{{ vid }}" allowfullscreen></iframe>
-      </div>
-      {% endif %}
-      {% endwith %}
       {% elif lesson.video_file %}
       <div class="video-container">
         <video controls>

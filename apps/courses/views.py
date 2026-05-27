@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.text import slugify
+from urllib.parse import urlparse, parse_qs
 from .models import Course, Module, Lesson, LessonResource, Subject, StudentSubjectSubscription, LessonPlan, LessonProgress
 from .forms import CourseForm, LessonForm, ModuleForm, ResourceForm, LessonPlanForm
 from apps.accounts.models import Enrollment
@@ -122,9 +123,34 @@ def lesson_view(request, lesson_id):
             progress.save()
 
     resources = lesson.resources.all()
+
+    video_src = None
+    if lesson.video_url:
+        url = lesson.video_url.strip()
+        if 'youtu.be' in url:
+            video_id = url.rstrip('/').split('/')[-1].split('?')[0]
+            video_src = f'https://www.youtube.com/embed/{video_id}'
+        elif 'youtube.com' in url:
+            if 'watch?v=' in url:
+                video_src = url.replace('watch?v=', 'embed/')
+            else:
+                parsed = urlparse(url)
+                query = parse_qs(parsed.query)
+                video_id = query.get('v', [None])[0]
+                if video_id:
+                    video_src = f'https://www.youtube.com/embed/{video_id}'
+                else:
+                    video_src = url
+        elif 'vimeo' in url:
+            video_id = url.rstrip('/').split('/')[-1].split('?')[0]
+            video_src = f'https://player.vimeo.com/video/{video_id}'
+        else:
+            video_src = url
+
     return render(request, 'courses/lesson_view.html', {
         'lesson': lesson, 'course': course,
         'resources': resources, 'is_owner': is_owner,
+        'video_src': video_src,
         'page_title': lesson.title,
     })
 
