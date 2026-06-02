@@ -15,11 +15,20 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 # Production Database (PostgreSQL)
-import dj_database_url
+#import dj_database_url
+#DATABASES = {
+#    'default': dj_database_url.config(default=config('DATABASE_URL'))
+#}
 DATABASES = {
-    'default': dj_database_url.config(default=config('DATABASE_URL'))
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'elevatedb',       # Put the exact name you typed in pgAdmin here
+        'USER': 'postgres',           # The default master user
+        'PASSWORD': 'Okeny>1943',  # Put your PostgreSQL installation password here
+        'HOST': 'localhost',          # Tells Django the database is on your computer
+        'PORT': '5432',               # The default PostgreSQL port
+    }
 }
-
 # Redis Channel Layers
 CHANNEL_LAYERS = {
     'default': {

@@ -188,7 +188,7 @@ elevate/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/elevate.git
+git clone https://github.com/David1234-4/elevate.git
 cd elevate
 ```
 
@@ -340,7 +340,7 @@ sudo apt install -y python3.11 python3.11-venv python3-pip nginx postgresql redi
 
 ```bash
 cd /var/www
-sudo git clone https://github.com/yourusername/elevate.git
+sudo git clone https://github.com/David1234-4/elevate.git
 cd elevate
 python3.11 -m venv venv
 source venv/bin/activate

@@ -2,6 +2,7 @@
 Elevate Platform - Base Settings
 """
 import os
+from datetime import timedelta
 from pathlib import Path
 from decouple import config, Csv
 
@@ -28,6 +29,7 @@ THIRD_PARTY_APPS = [
     'crispy_forms',
     'crispy_bootstrap5',
     'rest_framework',
+    'rest_framework.authtoken',
     'corsheaders',
     'channels',
     'taggit',
@@ -83,8 +85,12 @@ ASGI_APPLICATION = 'elevate.asgi.application'
 # Database
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'elevatedb',       # Put the exact name you typed in pgAdmin here
+        'USER': 'postgres',           # The default master user
+        'PASSWORD': 'Okeny>1943',  # Put your PostgreSQL installation password here
+        'HOST': 'localhost',          # Tells Django the database is on your computer
+        'PORT': '5432',               # The default PostgreSQL port
     }
 }
 
@@ -177,6 +183,27 @@ ALLOWED_HOSTS=['*']
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')
 CELERY_TIMEZONE = 'Africa/Kampala'
+
+# REST framework and API Authentication
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
 
 # Platform Settings
 PLATFORM_NAME = 'Elevate'
