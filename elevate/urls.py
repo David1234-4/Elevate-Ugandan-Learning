@@ -7,6 +7,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('apps.accounts.urls.landing')),
     path('auth/', include('apps.accounts.urls.auth')),
+    path('oauth/', include('social_django.urls', namespace='social')),
     path('dashboard/', include('apps.accounts.urls.dashboard')),
     path('courses/', include('apps.courses.urls')),
     path('assessments/', include('apps.assessments.urls')),

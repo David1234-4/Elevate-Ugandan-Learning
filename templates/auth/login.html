@@ -84,6 +84,12 @@
 
         <div class="auth-divider">Or continue with</div>
 
+        <div class="mb-3">
+          <a href="{% url 'social:begin' 'google-oauth2' %}?next={{ request.GET.next|urlencode }}" class="btn btn-outline-elevate w-100 d-flex align-items-center justify-content-center gap-2" style="font-size:.95rem">
+            <i class="bi bi-google" style="font-size:1.1rem"></i> Sign in with Google
+          </a>
+        </div>
+
         <div class="row g-2 mb-4">
           <div class="col-6">
             <a href="{% url 'auth:register_student' %}" class="btn btn-outline-elevate w-100" style="font-size:.875rem">
